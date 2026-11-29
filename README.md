@@ -149,7 +149,7 @@ The right-click menu on the map does the same for a single sector (**Reveal Stat
 
 #### Ship Spawner
 
-- Select a ship to spawn.
+- Select a ship to spawn. In extended mode each ship shows the factions that build it.
 - Select a loadout (game defaults: Low/Medium/High, or player-defined loadouts). Ships that come with their own fixed loadout - the ones whose equipment is never sold - offer that **Default** instead of the three presets, exactly as the game's own ship configuration screen does. If such a loadout leaves slots free, a second entry, **Default (Max)**, is offered alongside it: the same equipment, taken out to every slot the hull has. Nothing the ship was not meant to carry is ever fitted.
   - ![Loadout Selection](docs/images/loadout_selection.png)
   - ![Loadout Result](docs/images/loadout_result.png)
@@ -160,7 +160,11 @@ The right-click menu on the map does the same for a single sector (**Reveal Stat
   - ![Crew Race Selection](docs/images/crew_race_selection.png)
   - ![Crew Result](docs/images/crew_result.png)
 
-- For non-player-owned ships, optionally assign a basic job (Trade, Mine, Salvage, Build, or Fight); only jobs that fit the selected ship are offered, with the best match pre-selected.
+- For non-player-owned ships, optionally assign a job:
+  - With **Extra UI API** installed (optional), the list starts with the game's own jobs the ship fits for the chosen faction. A spawned ship becomes a ship of the picked job: the game counts it among the job's ships and gives it the job's orders, and it keeps the loadout, crew and cargo chosen here. A job's mouseover shows how many ships it has, its quota and maximum, and its wing.
+  - **Only jobs below their quota** lists only the jobs with fewer ships than the game keeps of them.
+  - A commander job can spawn its whole wing with each ship; a job with several basket wares can be limited to one ware; a station trader or miner works for a station of its owner picked below; a static defence ship is spawned in a sector of its owner picked below (at the spot you click when you click inside that sector).
+  - Below the line follow the basic jobs (Trade, Mine, Salvage, Build, or Fight), which only give the ship a default order; only those that fit the selected ship are offered, with the best match pre-selected.
   - ![Job Selection](docs/images/job_selection.png)
 - Set how big the crew is and how it is made up, with two sliders: the crew as a percentage of the ship's crew capacity (the pilot is not counted), and how much of that crew are marines rather than service crew. Both start at a full crew split down the middle, and they override whatever the loadout would have crewed.
   - ![Crew Size and Composition](docs/images/crew_size_and_composition.png)
@@ -300,6 +304,15 @@ Debug logging can be enabled to write detailed information about the mod's opera
 - [SirNukes](https://next.nexusmods.com/profile/sirnukes?gameId=2659) - for the `Mod Support APIs` that power the UI hooks and options menu.
 
 ## Changelog
+
+### [8.00.48] - 2026-11-??
+
+- **Added**
+  - Ship Spawner: the game's own **jobs** for ships of other factions, with wing, ware, station and sector picks (needs the optional Extra UI API).
+  - Ship Spawner: **Only jobs below their quota** switch.
+  - Ship Spawner, extended mode: the factions that build each ship.
+- **Fixed**
+  - A failed **Teleport to Pilot Seat** raised a script error.
 
 ### [8.00.47] - 2026-11-25
 
