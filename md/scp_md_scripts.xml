@@ -497,13 +497,22 @@
           </actions>
         </library>
 
-        <cue name="Scp_Spawn_Ship" instantiate="true" version="5">
+        <cue name="Scp_Spawn_Ship" instantiate="true" version="6">
           <conditions>
             <event_ui_triggered screen="'scp_main'" control="'scp_spawn_ship'" />
           </conditions>
           <actions>
             <create_group groupname="$ships" />
             <set_value name="$spawnData" exact="event.param3" />
+            <!-- A static defense job picked for a sector other than the clicked one: a free spot near its centre. -->
+            <do_if value="@$spawnData.$jobSector.exists">
+              <set_value name="$spawnData.$offsetComponent" exact="$spawnData.$jobSector" />
+              <get_safe_pos result="$scpJobPos" sector="$spawnData.$offsetComponent" x="0" y="0" z="0" radius="5km" includeplotbox="true" />
+              <set_value name="$spawnData.$position.$x" exact="$scpJobPos.x" />
+              <set_value name="$spawnData.$position.$y" exact="$scpJobPos.y" />
+              <set_value name="$spawnData.$position.$z" exact="$scpJobPos.z" />
+              <debug_text text="'SafeCheatPanel: job %s spawns in %s at %s'. [$spawnData.$job.$id, $spawnData.$offsetComponent.debugname, $scpJobPos]" chance="$debugChance" />
+            </do_if>
             <!-- `@` and `?` cannot be combined, so the optional table is normalised once here. -->
             <set_value name="$scpCrewSkills" exact="if @$spawnData.$crewSkills != null then $spawnData.$crewSkills else table[]" />
             <set_value name="$scpAllSkills" exact="@$spawnData.$allSkills == true" />
@@ -789,6 +798,18 @@
                   </do_if>
                 </do_if>
               </do_for_each>
+              <!-- Lua makes each ship a ship of the game job; the events reach it in this order. -->
+              <do_if value="@$spawnData.$job.$id != null">
+                <raise_lua_event name="'scp_main.jobShipsBegin'" param="'%s;%s;%s'.[$spawnData.$job.$id, if @$spawnData.$job.$wing then 1 else 0, if @$spawnData.$job.$ware != null then $spawnData.$job.$ware else '']" />
+                <do_if value="@$spawnData.$job.$station.exists">
+                  <raise_lua_event name="'scp_main.jobShipsStation'" param="$spawnData.$job.$station" />
+                </do_if>
+                <do_for_each name="$ship" in="$ships">
+                  <raise_lua_event name="'scp_main.jobShip'" param="$ship" />
+                </do_for_each>
+                <raise_lua_event name="'scp_main.jobShipsEnd'" />
+                <debug_text text="'SafeCheatPanel: %s ships sent to Lua for job %s, wing %s, ware %s, station %s'. [$ships.count, $spawnData.$job.$id, @$spawnData.$job.$wing, @$spawnData.$job.$ware, @$spawnData.$job.$station.debugname]" chance="$debugChance" />
+              </do_if>
             </do_if>
             <remove_value name="$ships" />
           </actions>

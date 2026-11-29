@@ -80,6 +80,7 @@ scp.identify     = require("extensions.safe_cheat_panel.ui.scp_identify")
 scp.crewSize     = require("extensions.safe_cheat_panel.ui.scp_crewsize")
 scp.workforce    = require("extensions.safe_cheat_panel.ui.scp_workforce")
 scp.cargo        = require("extensions.safe_cheat_panel.ui.scp_cargo")
+scp.jobs         = require("extensions.safe_cheat_panel.ui.scp_jobs")
 scp.destroy.join(scp)
 scp.invincibility.join(scp)
 scp.crew.join(scp)
@@ -87,6 +88,7 @@ scp.identify.join(scp)
 scp.crewSize.join(scp)
 scp.workforce.join(scp)
 scp.cargo.join(scp)
+scp.jobs.join(scp)
 scp.spawner.join(scp)
 
 -- Aliases so display functions and scp.reset() can call these off scp directly.
@@ -94,6 +96,7 @@ scp.isExtendedMode = scp.helpers.isExtendedMode
 scp.isDeveloperMode = scp.helpers.isDeveloperMode
 
 scp.info = scp.helpers.info
+scp.warning = scp.helpers.warning
 scp.debug = scp.helpers.debug
 scp.trace = scp.helpers.trace
 
@@ -401,6 +404,7 @@ local function init()
   scp.factions.init(scp.playerId, config.variableId, config.blacklistedFactions)
   scp.map.init(scp, config)
   scp.spawner.init()
+  scp.jobs.init()
   scp.menuHelper.init()
 end
 

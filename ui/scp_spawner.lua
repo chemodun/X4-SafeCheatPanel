@@ -146,6 +146,7 @@ local scpCrewSize   = require("extensions.safe_cheat_panel.ui.scp_crewsize")
 local scpWorkforce  = require("extensions.safe_cheat_panel.ui.scp_workforce")
 local scpInstallations = require("extensions.safe_cheat_panel.ui.scp_installations")
 local scpCargo      = require("extensions.safe_cheat_panel.ui.scp_cargo")
+local scpJobs       = require("extensions.safe_cheat_panel.ui.scp_jobs")
 
 local menu         = Helper.getMenu("MapMenu")
 local interactMenu = Helper.getMenu("InteractMenu")
@@ -172,7 +173,12 @@ local state = {
     ownerRace      = nil,
     loadoutFaction = nil,
     assignPurpose  = false,
+    -- A default order id, or a game job's option id (scpJobs.jobIdOf).
     purpose        = nil,
+    jobWing        = false,
+    jobWare        = nil,
+    jobStation     = nil,
+    jobSector      = nil,
   },
   station = {
     first            = true,
@@ -281,11 +287,32 @@ local function sortText(a, b)
   return a.text < b.text
 end
 
--- Extended mode lists every ship ware, not only the ones the player could ever build.
+---The factions holding the ship's blueprint: short names for the label, full names for the mouseover.
+local function shipProducers(owners, factionCache)
+  local short, full = {}, {}
+  for _, faction in ipairs(owners or {}) do
+    if faction ~= "ownerless" then
+      local data = factionCache[faction]
+      if data == nil then
+        local shortName, name = GetFactionData(faction, "shortname", "name")
+        data = { short = (shortName ~= nil and shortName ~= "") and shortName or faction, name = name or faction }
+        factionCache[faction] = data
+      end
+      short[#short + 1] = data.short
+      full[#full + 1] = data.name
+    end
+  end
+  table.sort(short)
+  table.sort(full)
+  return table.concat(short, ", "), table.concat(full, "\n")
+end
+
+-- Extended mode lists every ship ware, not only the ones the player could ever build, with its producers.
 local function getAllShips()
   local ships = {}
+  local extended = scpHelpers.isExtendedMode()
   local excludeTags = "noplayerblueprint noblueprint noplayerbuild deprecated missiononly"
-  if scpHelpers.isExtendedMode() then
+  if extended then
     excludeTags = "deprecated"
   end
   local n = C.GetNumWares("ship", false, "", excludeTags)
@@ -295,16 +322,23 @@ local function getAllShips()
   scpHelpers.debug("Num ships after filtering: " .. n)
   for i = 0, n - 1 do
     local ware = ffi.string(buf[i])
-    local name, macro = GetWareData(ware, "name", "component")
+    local name, macro, owners = GetWareData(ware, "name", "component", "blueprintsowners")
     local icon = GetMacroData(macro, "icon")
-    ships[#ships + 1] = { id = macro, text = name, active = true, icon = icon, displayremoveoption = false }
+    ships[#ships + 1] = { id = macro, text = name, active = true, icon = icon, displayremoveoption = false, owners = owners }
   end
   table.sort(ships, sortText)
+  local factionCache = {}
   for i = 1, #ships do
     local ship = ships[i]
     if ship ~= nil then
-      ship.text = string.format("\027[%s] %s", ship.icon, ship.text)
+      local producers, producerNames = "", ""
+      if extended then
+        producers, producerNames = shipProducers(ship.owners, factionCache)
+      end
+      ship.text = string.format("\027[%s] %s", ship.icon, ship.text) .. (producers ~= "" and (" (" .. producers .. ")") or "")
+      ship.mouseovertext = producerNames
       ship.icon = ""
+      ship.owners = nil
     end
   end
   return ships
@@ -376,6 +410,33 @@ local function getShipPurposeOrderId(purposeId)
     if entry.id == purposeId then return entry.orderId end
   end
   return nil
+end
+
+---The game's jobs the hull fits for a non-player owner, a separator, then the default orders;
+---also the entry to preselect and whether any game job is listed.
+local function getShipJobOptions(macro, ownerId)
+  local orders, primaryPurpose = getShipPurposeOptions(macro)
+  local options, defaultJob = {}, nil
+  if macro ~= nil and ownerId ~= nil and ownerId ~= "player" then
+    options, defaultJob = scpJobs.options(macro, ownerId)
+  end
+  if #options == 0 then
+    return orders, pickDefaultShipPurpose(orders, primaryPurpose), false
+  end
+  if #orders > 0 then
+    options[#options + 1] = { id = "none", text = "--- " .. ReadText(1001, 8320) .. " ---", icon = "", displayremoveoption = false, active = false }
+    for _, entry in ipairs(orders) do
+      options[#options + 1] = entry
+    end
+  end
+  return options, defaultJob, true
+end
+
+local function isOptionOffered(options, id)
+  for _, entry in ipairs(options) do
+    if entry.id == id and entry.active then return true end
+  end
+  return false
 end
 
 -- A hull whose equipment is not sold carries its own default loadout; vanilla then offers that
@@ -593,6 +654,7 @@ function scpSpawner.reset(blacklisted)
   state.station.ownerId = nil
   state.ships = {}
   state.races = {}
+  scpJobs.reset()
   -- A mode switch rebuilds the plan lists, so the identification cache and any loaded target go.
   scpIdentify.reset()
   state.target = { object = nil, isStation = false, addManager = false, addTrader = false }
@@ -644,8 +706,7 @@ function scpSpawner.initShips()
       state.ships_sel.ownerId       = #state.factions > 0 and state.factions[1].id or "player"
       state.ships_sel.ownerRace     = #state.factions > 0 and state.factions[1].ownerrace or nil
       state.ships_sel.loadoutFaction = getShipDefaultFaction(state.ships_sel.id)
-      local purposeOptions, primaryPurpose = getShipPurposeOptions(state.ships_sel.id)
-      state.ships_sel.purpose = pickDefaultShipPurpose(purposeOptions, primaryPurpose)
+      state.ships_sel.purpose = select(2, getShipJobOptions(state.ships_sel.id, state.ships_sel.ownerId))
     end
   end
   if #state.races == 0 then
@@ -999,6 +1060,14 @@ function scpSpawner.setShipSpawnData(id, dataType)
     state.ships_sel.assignPurpose = id
   elseif dataType == "purpose" then
     state.ships_sel.purpose = id
+  elseif dataType == "jobWing" then
+    state.ships_sel.jobWing = id
+  elseif dataType == "jobWare" then
+    state.ships_sel.jobWare = id
+  elseif dataType == "jobStation" then
+    state.ships_sel.jobStation = id
+  elseif dataType == "jobSector" then
+    state.ships_sel.jobSector = id
   end
   -- Only a generated preset needs a loadout faction; a named loadout brings its own equipment.
   if dataType == "ship" or dataType == "loadout" then
@@ -1008,13 +1077,14 @@ function scpSpawner.setShipSpawnData(id, dataType)
       state.ships_sel.loadoutFaction = nil
     end
   end
-  -- The applicable job list depends on the ship macro, so the selection may no longer fit.
-  -- A ship with no applicable job (e.g. auxiliary) forces the checkbox off, not just greyed out,
-  -- so a stale assignPurpose=true from a previous ship can never carry a job into spawnShip.
-  if dataType == "ship" then
-    local purposeOptions, primaryPurpose = getShipPurposeOptions(state.ships_sel.id)
-    state.ships_sel.purpose = pickDefaultShipPurpose(purposeOptions, primaryPurpose)
-    if #purposeOptions == 0 then
+  -- The job list depends on the hull and, for game jobs, the owner. A ship with no applicable job
+  -- forces the checkbox off, so a stale assignPurpose=true can never carry a job into spawnShip.
+  if dataType == "ship" or dataType == "faction" then
+    local jobOptions, defaultJob = getShipJobOptions(state.ships_sel.id, state.ships_sel.ownerId)
+    if dataType == "ship" or not isOptionOffered(jobOptions, state.ships_sel.purpose) then
+      state.ships_sel.purpose = defaultJob
+    end
+    if #jobOptions == 0 then
       state.ships_sel.assignPurpose = false
     end
   end
@@ -1273,6 +1343,59 @@ function scpSpawner.getStationSpawnCategories()
   return categories
 end
 
+---Wing, ware, station and sector rows of a picked game job.
+local function addGameJobRows(rowGroup, numDisplayed, scp)
+  local sel = state.ships_sel
+  local job = scpJobs.findJob(sel.id, sel.ownerId, scpJobs.jobIdOf(sel.purpose))
+  if job == nil then return numDisplayed end
+  if job.wing then
+    numDisplayed = scp.menuHelper.createCheckBoxOnLeft(rowGroup, true, numDisplayed, {
+      checked       = sel.jobWing,
+      active        = sel.assignPurpose,
+      text          = ReadText(1972092427, 7214),
+      mouseOverText = scpJobs.wingText(job),
+      textColIndex  = 2,
+      checkBoxColIndex = nil,
+      textColor     = nil,
+      fixed         = nil,
+      onClick       = function(_, checked) scpSpawner.setShipSpawnData(checked, "jobWing") end,
+    })
+  end
+  local lists = {}
+  local wares = scpJobs.wareOptions(job)
+  if #wares > 0 then
+    sel.jobWare = scpJobs.pick(wares, sel.jobWare)
+    lists[#lists + 1] = { data = wares, current = sel.jobWare, field = "jobWare", text = ReadText(1001, 45) }
+  end
+  if job.request == "station" then
+    local stations = scpJobs.ownerStations(sel.ownerId)
+    sel.jobStation = scpJobs.pick(stations, sel.jobStation)
+    lists[#lists + 1] = { data = stations, current = sel.jobStation, field = "jobStation", text = ReadText(1001, 3), mouseOverText = ReadText(1972092427, 7218) }
+  elseif job.request == "sector" then
+    local sectors = scpJobs.ownerSectors(sel.ownerId)
+    sel.jobSector = scpJobs.pick(sectors, sel.jobSector)
+    lists[#lists + 1] = { data = sectors, current = sel.jobSector, field = "jobSector", text = ReadText(1001, 11284), mouseOverText = ReadText(1972092427, 7217) }
+  end
+  for _, list in ipairs(lists) do
+    numDisplayed = scp.menuHelper.createDropDown(rowGroup, true, numDisplayed, {
+      active           = sel.assignPurpose,
+      dropDownData     = list.data,
+      startOption      = list.current,
+      text             = list.text,
+      mouseOverText    = list.mouseOverText,
+      textOverride     = "",
+      onConfirmed      = function(_, id) scpSpawner.setShipSpawnData(id, list.field) end,
+      textColIndex     = nil,
+      dropDownColIndex = 3,
+      dropDownSpan     = nil,
+      textColor        = nil,
+      fixed            = nil,
+      isHeader         = nil,
+    })
+  end
+  return numDisplayed
+end
+
 function scpSpawner.createShipMenu(frameTable, numDisplayed, scp)
   local isV9 = scp.isV9
   scpSpawner.initShips()
@@ -1362,7 +1485,7 @@ function scpSpawner.createShipMenu(frameTable, numDisplayed, scp)
   -- own ships directly. The title+checkbox always show for a non-player owner so the panel
   -- doesn't jump around; a ship with no applicable job (e.g. auxiliary) just shows them disabled.
   if state.ships_sel.ownerId ~= "player" then
-    local purposeOptions, _ = getShipPurposeOptions(state.ships_sel.id)
+    local purposeOptions, _, hasGameJobs = getShipJobOptions(state.ships_sel.id, state.ships_sel.ownerId)
     local hasPurposeOptions = #purposeOptions > 0
 
     numDisplayed = scp.menuHelper.createTitle(frameTable, numDisplayed, {
@@ -1374,7 +1497,7 @@ function scpSpawner.createShipMenu(frameTable, numDisplayed, scp)
       checked       = hasPurposeOptions and state.ships_sel.assignPurpose,
       active        = hasPurposeOptions,
       text          = ReadText(1972092427, 7210),
-      mouseOverText = ReadText(1972092427, 7211),
+      mouseOverText = ReadText(1972092427, hasGameJobs and 7220 or 7211),
       textColIndex  = 2,
       checkBoxColIndex = nil,
       textColor     = nil,
@@ -1390,12 +1513,14 @@ function scpSpawner.createShipMenu(frameTable, numDisplayed, scp)
         textOverride     = "",
         onConfirmed      = function(_, id) scpSpawner.setShipSpawnData(id, "purpose") end,
         textColIndex     = nil,
-        dropDownColIndex = 7,
+        -- Job labels carry the job id, station labels the sector.
+        dropDownColIndex = 3,
         dropDownSpan     = nil,
         textColor        = nil,
         fixed            = nil,
         isHeader         = nil,
       })
+      numDisplayed = addGameJobRows(rowGroup, numDisplayed, scp)
     end
   end
 
@@ -1920,7 +2045,48 @@ scpSpawner.state = state
 
 -- *** Spawn action functions (called from safe_cheat_panel luaActions) ***
 
+---What MD carries for a game job, and the sector to spawn in when it is not the clicked one; nil when it cannot be served.
+local function jobRequest(ship, ownerId, jobId)
+  local sel = state.ships_sel
+  local job = scpJobs.findJob(ship, ownerId, jobId)
+  if job == nil then
+    scpSpawner.scp.warning(string.format("Spawn: job %s not offered for %s owned by %s, nothing spawned", jobId, tostring(ship), tostring(ownerId)))
+    return nil
+  end
+  local request = { id = job.id, wing = (job.wing ~= nil and sel.jobWing) or nil }
+  local ware = scpJobs.pick(scpJobs.wareOptions(job), sel.jobWare)
+  if ware ~= nil and ware ~= scpJobs.ALL_WARES then request.ware = ware end
+  local sector = nil
+  if job.request == "station" then
+    local station = scpJobs.pick(scpJobs.ownerStations(ownerId), sel.jobStation)
+    if station == nil then
+      scpSpawner.scp.warning(string.format("Spawn: job %s needs a station of %s, none left, nothing spawned", job.id, tostring(ownerId)))
+      return nil
+    end
+    request.station = ConvertStringToLuaID(station)
+  elseif job.request == "sector" then
+    local picked = scpJobs.pick(scpJobs.ownerSectors(ownerId), sel.jobSector)
+    if picked == nil then
+      scpSpawner.scp.warning(string.format("Spawn: job %s needs a sector of %s, none left, nothing spawned", job.id, tostring(ownerId)))
+      return nil
+    end
+    if ConvertStringTo64Bit(picked) ~= ConvertStringTo64Bit(tostring(interactMenu.offsetcomponent)) then
+      sector = ConvertStringToLuaID(picked)
+    end
+  end
+  return request, sector
+end
+
 function scpSpawner.spawnShip(ship, loadout, ownerId, ownerRace, rows, numPerRow, loadoutFaction, assignPurpose, purpose)
+  local jobId = (ownerId ~= "player" and assignPurpose) and scpJobs.jobIdOf(purpose) or nil
+  local job, jobSector = nil, nil
+  if jobId ~= nil then
+    job, jobSector = jobRequest(ship, ownerId, jobId)
+    if job == nil then
+      scpHelpers.interactMenuFinishAction()
+      return
+    end
+  end
   -- A laser tower's gun and engine carry no ware, so a preset built from the ware pool leaves it unarmed.
   local isLaserTower = GetMacroData(ship, "shiptype") == "lasertower"
   if isLaserTower and (loadout == "scpDefaultLow" or loadout == "scpDefaultMedium" or loadout == "scpDefaultHigh") then
@@ -1953,6 +2119,8 @@ function scpSpawner.spawnShip(ship, loadout, ownerId, ownerRace, rows, numPerRow
     ownerRace = ownerRace,
     loadoutFaction = loadoutFaction,
     purposeOrderId = purposeOrderId,
+    job = job,
+    jobSector = jobSector,
     isLaserTower = isLaserTower or nil,
     -- Absent unless the checkbox is on, so an untouched spawn keeps the preset's ranges.
     crewSkills = state.crew.enabled and scpCrew.pickCategories(state.crew, scpCrew.shipCategories) or nil,
@@ -1975,7 +2143,10 @@ function scpSpawner.spawnShip(ship, loadout, ownerId, ownerRace, rows, numPerRow
     .. ", marines " .. tostring(crew.marines) .. ", service " .. tostring(crew.service)
     .. ", equipment " .. describePlan(equipment)
     .. ", fill " .. describeFlags(fillFlags)
-    .. ", job " .. tostring(purposeOrderId))
+    .. ", order " .. tostring(purposeOrderId)
+    .. ", game job " .. tostring(jobId)
+    .. (job and (", wing " .. tostring(job.wing) .. ", ware " .. tostring(job.ware) .. ", station " .. tostring(job.station)
+      .. ", other sector " .. tostring(jobSector)) or ""))
   AddUITriggeredEvent("scp_main", "scp_spawn_ship", data)
   scpHelpers.interactMenuFinishAction()
 end

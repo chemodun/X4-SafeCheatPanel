@@ -142,7 +142,13 @@
             <t id="7211">When enabled, the spawned ship(s) are given a default AI order matching the selected job. Only available for non-player-owned ships.</t>
             <t id="7212">Job</t>
             <t id="7213">Choose a Job</t>
+            <t id="7214">Spawn the job's wing</t>
+            <t id="7215">Ships of the job in the galaxy: %s, quota %s, maximum %s</t>
+            <t id="7216">Ships of the job in the galaxy: %s, spawned only on request</t>
+            <t id="7217">Static defence ships are spawned in this sector: where you click if you click in it, otherwise at a free spot near its centre.</t>
+            <t id="7218">The spawned ships work for this station, as its traders or miners.</t>
             <t id="7219">--- Player Defined ---</t>
+            <t id="7220">When enabled, the spawned ships become ships of the picked game job: the job counts them and gives them its orders, and they keep the loadout, crew and cargo chosen here. An entry below the line only gives them that default order. Only available for non-player-owned ships.</t>
             <!-- Object Spawner Mode -->
             <t id="7300">Choose an object</t>
             <t id="7301">Number per row</t>

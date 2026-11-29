@@ -153,7 +153,7 @@ end
 ---@param frameTable table
 ---@param id any
 ---@param numDisplayed integer
----@param options table { active, dropDownData, startOption, text, textOverride, onConfirmed, textColIndex, dropDownColIndex, dropDownSpan, textColor, fixed, isHeader }
+---@param options table { active, dropDownData, startOption, text, mouseOverText, textOverride, onConfirmed, textColIndex, dropDownColIndex, dropDownSpan, textColor, fixed, isHeader }
 ---@return integer
 function scp.createDropDown(frameTable, id, numDisplayed, options)
   local textColumnIndex = options.textColIndex or config.defaultFirstColumn
@@ -170,7 +170,7 @@ function scp.createDropDown(frameTable, id, numDisplayed, options)
     else
       row[textColumnIndex]:setColSpan(dropdownColumnIndex - 1):createText(options.text, { color = options.textColor })
     end
-    row[textColumnIndex].properties.mouseOverText = options.text
+    row[textColumnIndex].properties.mouseOverText = options.mouseOverText or options.text
   else
     dropdownColumnIndex = 1
   end
