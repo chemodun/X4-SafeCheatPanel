@@ -175,6 +175,7 @@ local state = {
     assignPurpose  = false,
     -- A default order id, or a game job's option id (scpJobs.jobIdOf).
     purpose        = nil,
+    jobBelowQuota  = false,
     jobWing        = false,
     jobWare        = nil,
     jobStation     = nil,
@@ -418,7 +419,7 @@ local function getShipJobOptions(macro, ownerId)
   local orders, primaryPurpose = getShipPurposeOptions(macro)
   local options, defaultJob = {}, nil
   if macro ~= nil and ownerId ~= nil and ownerId ~= "player" then
-    options, defaultJob = scpJobs.options(macro, ownerId)
+    options, defaultJob = scpJobs.options(macro, ownerId, state.ships_sel.jobBelowQuota)
   end
   if #options == 0 then
     return orders, pickDefaultShipPurpose(orders, primaryPurpose), false
@@ -1060,6 +1061,8 @@ function scpSpawner.setShipSpawnData(id, dataType)
     state.ships_sel.assignPurpose = id
   elseif dataType == "purpose" then
     state.ships_sel.purpose = id
+  elseif dataType == "jobBelowQuota" then
+    state.ships_sel.jobBelowQuota = id
   elseif dataType == "jobWing" then
     state.ships_sel.jobWing = id
   elseif dataType == "jobWare" then
@@ -1079,7 +1082,7 @@ function scpSpawner.setShipSpawnData(id, dataType)
   end
   -- The job list depends on the hull and, for game jobs, the owner. A ship with no applicable job
   -- forces the checkbox off, so a stale assignPurpose=true can never carry a job into spawnShip.
-  if dataType == "ship" or dataType == "faction" then
+  if dataType == "ship" or dataType == "faction" or dataType == "jobBelowQuota" then
     local jobOptions, defaultJob = getShipJobOptions(state.ships_sel.id, state.ships_sel.ownerId)
     if dataType == "ship" or not isOptionOffered(jobOptions, state.ships_sel.purpose) then
       state.ships_sel.purpose = defaultJob
@@ -1485,8 +1488,10 @@ function scpSpawner.createShipMenu(frameTable, numDisplayed, scp)
   -- own ships directly. The title+checkbox always show for a non-player owner so the panel
   -- doesn't jump around; a ship with no applicable job (e.g. auxiliary) just shows them disabled.
   if state.ships_sel.ownerId ~= "player" then
-    local purposeOptions, _, hasGameJobs = getShipJobOptions(state.ships_sel.id, state.ships_sel.ownerId)
+    local purposeOptions = getShipJobOptions(state.ships_sel.id, state.ships_sel.ownerId)
     local hasPurposeOptions = #purposeOptions > 0
+    -- Unfiltered, so the quota switch stays reachable when it hides every job.
+    local hasGameJobs = scpJobs.hasJobs(state.ships_sel.id, state.ships_sel.ownerId)
 
     numDisplayed = scp.menuHelper.createTitle(frameTable, numDisplayed, {
       text  = ReadText(1972092427, 7213),
@@ -1504,6 +1509,19 @@ function scpSpawner.createShipMenu(frameTable, numDisplayed, scp)
       fixed         = nil,
       onClick       = function(_, checked) scpSpawner.setShipSpawnData(checked, "assignPurpose") end,
     })
+    if hasGameJobs then
+      numDisplayed = scp.menuHelper.createCheckBoxOnLeft(rowGroup, true, numDisplayed, {
+        checked       = state.ships_sel.jobBelowQuota,
+        active        = true,
+        text          = ReadText(1972092427, 7221),
+        mouseOverText = ReadText(1972092427, 7222),
+        textColIndex  = 2,
+        checkBoxColIndex = nil,
+        textColor     = nil,
+        fixed         = nil,
+        onClick       = function(_, checked) scpSpawner.setShipSpawnData(checked, "jobBelowQuota") end,
+      })
+    end
     if hasPurposeOptions then
       numDisplayed = scp.menuHelper.createDropDown(rowGroup, true, numDisplayed, {
         active           = state.ships_sel.assignPurpose,

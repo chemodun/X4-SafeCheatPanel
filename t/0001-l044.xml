@@ -149,6 +149,8 @@
             <t id="7218">The spawned ships work for this station, as its traders or miners.</t>
             <t id="7219">--- Player Defined ---</t>
             <t id="7220">When enabled, the spawned ships become ships of the picked game job: the job counts them and gives them its orders, and they keep the loadout, crew and cargo chosen here. An entry below the line only gives them that default order. Only available for non-player-owned ships.</t>
+            <t id="7221">Only jobs below their quota</t>
+            <t id="7222">Lists only the jobs that have fewer ships in the galaxy than the game keeps of them. Jobs a station or a sector requests have no quota and stay listed.</t>
             <!-- Object Spawner Mode -->
             <t id="7300">Choose an object</t>
             <t id="7301">Number per row</t>

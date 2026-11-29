@@ -157,15 +157,22 @@ local function describeJob(job)
   return table.concat(lines, "\n")
 end
 
+function scpJobs.hasJobs(macro, owner)
+  return #jobsFor(macro, owner) > 0
+end
+
 ---Dropdown entries for the jobs, and the one to preselect: the largest quota the game fills itself.
-function scpJobs.options(macro, owner)
+---belowQuota keeps the quota jobs with fewer ships than their quota; request-only jobs have none and stay.
+function scpJobs.options(macro, owner, belowQuota)
   local options = {}
   local best, bestQuota = nil, 0
   for _, job in ipairs(jobsFor(macro, owner)) do
-    local entry = option(OPTION_PREFIX .. job.id, string.format("%s [%s]", job.name, job.id), describeJob(job))
-    options[#options + 1] = entry
-    if job.request == nil and (job.quota or 0) > bestQuota then
-      best, bestQuota = entry, job.quota
+    if not belowQuota or job.request ~= nil or (job.ships or 0) < (job.quota or 0) then
+      local entry = option(OPTION_PREFIX .. job.id, string.format("%s [%s]", job.name, job.id), describeJob(job))
+      options[#options + 1] = entry
+      if job.request == nil and (job.quota or 0) > bestQuota then
+        best, bestQuota = entry, job.quota
+      end
     end
   end
   table.sort(options, sortText)
