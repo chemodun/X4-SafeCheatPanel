@@ -736,8 +736,7 @@ end
 function scpSpawner.init()
   RegisterEvent("scp_main.objectInspected", scpSpawner.onObjectInspected)
   RegisterEvent("scp_main.objectEdited", scpSpawner.onObjectEdited)
-  -- Swept once here rather than on the dropdown that needs it.
-  scpInstallations.getAll(scpSpawner.scp)
+  scpInstallations.start(scpSpawner.scp)
 end
 
 local function dropTarget()
@@ -1129,8 +1128,12 @@ function scpSpawner.createSection(frameTable, numDisplayed, consumableTypes, scp
 
   local editing = validateTarget() ~= nil
 
+  local title = ReadText(1972092427, editing and 7400 or 7000)
+  if scpHelpers.isExtendedMode() then
+    title = title .. " (" .. ReadText(1972092427, 90012) .. ")"
+  end
   numDisplayed = scp.menuHelper.createTitle(frameTable, numDisplayed, {
-    text  = ReadText(1972092427, editing and 7400 or 7000),
+    text  = title,
     fixed = nil,
   })
 

@@ -142,7 +142,15 @@
             <t id="7211">Wenn aktiviert, erhalten die erzeugten Schiffe einen Standardbefehl passend zur gewählten Aufgabe. Nur für Schiffe verfügbar, die nicht dem Spieler gehören.</t>
             <t id="7212">Aufgabe</t>
             <t id="7213">Aufgabe wählen</t>
+            <t id="7214">Staffel der Aufgabe miterzeugen</t>
+            <t id="7215">Schiffe dieser Aufgabe in der Galaxie: %s, Quote %s, Maximum %s</t>
+            <t id="7216">Schiffe dieser Aufgabe in der Galaxie: %s, nur auf Anforderung erzeugt</t>
+            <t id="7217">Schiffe der stationären Verteidigung werden in diesem Sektor erzeugt: an der angeklickten Stelle, wenn sie in ihm liegt, sonst an einer freien Stelle nahe seiner Mitte.</t>
+            <t id="7218">Die erzeugten Schiffe arbeiten als Händler oder Schürfer für diese Station.</t>
             <t id="7219">--- Vom Spieler definiert ---</t>
+            <t id="7220">Wenn aktiviert, werden die erzeugten Schiffe zu Schiffen der gewählten Spielaufgabe: Die Aufgabe zählt sie und gibt ihnen ihre Befehle, und sie behalten die hier gewählte Ausrüstung, Crew und Fracht. Ein Eintrag unter der Linie gibt ihnen nur diesen Standardbefehl. Nur für Schiffe verfügbar, die nicht dem Spieler gehören.</t>
+            <t id="7221">Nur Aufgaben unter ihrer Quote</t>
+            <t id="7222">Zeigt nur die Aufgaben, die in der Galaxie weniger Schiffe haben, als das Spiel für sie vorsieht. Aufgaben, die eine Station oder ein Sektor anfordert, haben keine Quote und bleiben in der Liste.</t>
             <!-- Object Spawner Mode -->
             <t id="7300">Objekt wählen</t>
             <t id="7301">Anzahl pro Reihe</t>

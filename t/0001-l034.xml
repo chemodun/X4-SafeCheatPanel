@@ -142,7 +142,15 @@
             <t id="7211">Si se activa, las naves generadas reciben una orden de IA predeterminada acorde al trabajo elegido. Solo disponible para naves que no son del jugador.</t>
             <t id="7212">Trabajo</t>
             <t id="7213">Elige un trabajo</t>
+            <t id="7214">Generar el ala del trabajo</t>
+            <t id="7215">Naves de este trabajo en la galaxia: %s, cuota %s, máximo %s</t>
+            <t id="7216">Naves de este trabajo en la galaxia: %s, generadas solo a petición</t>
+            <t id="7217">Las naves de defensa estática se generan en este sector: donde hagas clic, si es dentro de él; si no, en un punto libre cerca de su centro.</t>
+            <t id="7218">Las naves generadas trabajan para esta estación, como sus comerciantes o mineros.</t>
             <t id="7219">--- Definido por el jugador ---</t>
+            <t id="7220">Si se activa, las naves generadas pasan a ser naves del trabajo elegido: el trabajo las cuenta y les da sus órdenes, y conservan la distribución, la tripulación y la carga elegidas aquí. Una entrada bajo la línea solo les da esa orden predeterminada. Solo disponible para naves que no son del jugador.</t>
+            <t id="7221">Solo trabajos por debajo de su cuota</t>
+            <t id="7222">Muestra solo los trabajos que tienen menos naves en la galaxia de las que el juego mantiene. Los trabajos que pide una estación o un sector no tienen cuota y siguen en la lista.</t>
             <!-- Object Spawner Mode -->
             <t id="7300">Elige un objeto</t>
             <t id="7301">Cantidad por fila</t>

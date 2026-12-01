@@ -142,7 +142,15 @@
             <t id="7211">Si activé, les vaisseaux créés reçoivent un ordre IA par défaut correspondant à la tâche choisie. Uniquement disponible pour les vaisseaux n'appartenant pas au joueur.</t>
             <t id="7212">Tâche</t>
             <t id="7213">Choisissez une tâche</t>
+            <t id="7214">Créer l'aile de la tâche</t>
+            <t id="7215">Vaisseaux de cette tâche dans la galaxie : %s, quota %s, maximum %s</t>
+            <t id="7216">Vaisseaux de cette tâche dans la galaxie : %s, créés uniquement sur demande</t>
+            <t id="7217">Les vaisseaux de défense statique sont créés dans ce secteur : à l'endroit cliqué s'il s'y trouve, sinon à un emplacement libre près de son centre.</t>
+            <t id="7218">Les vaisseaux créés travaillent pour cette station, comme ses commerçants ou ses mineurs.</t>
             <t id="7219">--- Défini par le joueur ---</t>
+            <t id="7220">Si activé, les vaisseaux créés deviennent des vaisseaux de la tâche choisie : la tâche les compte et leur donne ses ordres, et ils gardent le chargement, l'équipage et la cargaison choisis ici. Une entrée sous la ligne leur donne seulement cet ordre par défaut. Uniquement disponible pour les vaisseaux n'appartenant pas au joueur.</t>
+            <t id="7221">Seulement les tâches sous leur quota</t>
+            <t id="7222">N'affiche que les tâches qui ont moins de vaisseaux dans la galaxie que le jeu n'en maintient. Les tâches demandées par une station ou un secteur n'ont pas de quota et restent affichées.</t>
             <!-- Object Spawner Mode -->
             <t id="7300">Choisissez un objet</t>
             <t id="7301">Nombre par rangée</t>

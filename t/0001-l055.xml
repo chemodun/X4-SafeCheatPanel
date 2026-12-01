@@ -141,8 +141,16 @@
             <t id="7210">Atribuir tarefa</t>
             <t id="7211">Quando ativado, as naves geradas recebem uma ordem de IA predefinida correspondente à tarefa escolhida. Só disponível para naves que não pertencem ao jogador.</t>
             <t id="7212">Tarefa</t>
-            <t id="7213">Escolhe uma tarefa</t>
+            <t id="7213">Escolha uma tarefa</t>
+            <t id="7214">Gerar a asa da tarefa</t>
+            <t id="7215">Naves desta tarefa na galáxia: %s, quota %s, máximo %s</t>
+            <t id="7216">Naves desta tarefa na galáxia: %s, geradas apenas sob demanda</t>
+            <t id="7217">As naves de defesa estática são geradas neste setor: no ponto clicado, se estiver dentro dele; caso contrário, em um ponto livre perto do centro.</t>
+            <t id="7218">As naves geradas trabalham para esta estação como comerciantes ou mineradores.</t>
             <t id="7219">--- Definido pelo jogador ---</t>
+            <t id="7220">Quando ativado, as naves geradas se tornam naves da tarefa escolhida: a tarefa as conta e lhes dá suas ordens, e elas mantêm o carregamento, a equipe e a carga escolhidos aqui. Uma entrada abaixo da linha só lhes dá essa ordem predefinida. Só disponível para naves que não pertencem ao jogador.</t>
+            <t id="7221">Apenas tarefas abaixo da quota</t>
+            <t id="7222">Mostra apenas as tarefas com menos naves na galáxia do que o jogo mantém. Tarefas pedidas por uma estação ou um setor não têm quota e continuam na lista.</t>
             <!-- Object Spawner Mode -->
             <t id="7300">Escolhe um objeto</t>
             <t id="7301">Quantidade por fila</t>

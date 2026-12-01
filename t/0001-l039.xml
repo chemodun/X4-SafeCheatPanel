@@ -142,7 +142,15 @@
             <t id="7211">Se attivo, le navi generate ricevono un ordine IA predefinito corrispondente all'incarico scelto. Disponibile solo per navi non appartenenti al giocatore.</t>
             <t id="7212">Incarico</t>
             <t id="7213">Scegli un incarico</t>
+            <t id="7214">Genera la squadra dell'incarico</t>
+            <t id="7215">Navi di questo incarico nella galassia: %s, quota %s, massimo %s</t>
+            <t id="7216">Navi di questo incarico nella galassia: %s, generate solo su richiesta</t>
+            <t id="7217">Le navi di difesa statica vengono generate in questo settore: nel punto cliccato, se è al suo interno, altrimenti in un punto libero vicino al suo centro.</t>
+            <t id="7218">Le navi generate lavorano per questa stazione come i suoi mercanti o estrattori minerari.</t>
             <t id="7219">--- Definito dal giocatore ---</t>
+            <t id="7220">Se attivo, le navi generate diventano navi dell'incarico scelto: l'incarico le conta e dà loro i suoi ordini, e mantengono la configurazione, l'equipaggio e il carico scelti qui. Una voce sotto la linea dà loro solo quell'ordine predefinito. Disponibile solo per navi non appartenenti al giocatore.</t>
+            <t id="7221">Solo incarichi sotto la loro quota</t>
+            <t id="7222">Mostra solo gli incarichi che hanno meno navi nella galassia di quante il gioco ne mantenga. Gli incarichi richiesti da una stazione o da un settore non hanno quota e restano in elenco.</t>
             <!-- Object Spawner Mode -->
             <t id="7300">Scegli un oggetto</t>
             <t id="7301">Numero per fila</t>

@@ -142,7 +142,15 @@
             <t id="7211">Etkinleştirildiğinde, oluşturulan gemilere seçilen göreve uygun bir varsayılan YZ emri verilir. Yalnızca oyuncuya ait olmayan gemiler için kullanılabilir.</t>
             <t id="7212">Görev</t>
             <t id="7213">Bir görev seç</t>
+            <t id="7214">Görevin kanadını da oluştur</t>
+            <t id="7215">Galaksideki bu görevin gemileri: %s, kota %s, en fazla %s</t>
+            <t id="7216">Galaksideki bu görevin gemileri: %s, yalnızca istek üzerine oluşturulur</t>
+            <t id="7217">Statik savunma gemileri bu sektörde oluşturulur: içine tıklarsan tıkladığın yerde, aksi halde merkezine yakın boş bir yerde.</t>
+            <t id="7218">Oluşturulan gemiler bu istasyon için tüccar ya da madenci olarak çalışır.</t>
             <t id="7219">--- Oyuncu tanımlı ---</t>
+            <t id="7220">Etkinleştirildiğinde, oluşturulan gemiler seçilen oyun görevinin gemileri olur: görev onları sayar ve onlara emirlerini verir, gemiler de burada seçilen donanımı, mürettebatı ve kargoyu korur. Çizginin altındaki bir giriş onlara yalnızca o varsayılan emri verir. Yalnızca oyuncuya ait olmayan gemiler için kullanılabilir.</t>
+            <t id="7221">Yalnızca kotasının altındaki görevler</t>
+            <t id="7222">Yalnızca galakside oyunun tuttuğundan daha az gemisi olan görevleri listeler. Bir istasyonun veya sektörün istediği görevlerin kotası yoktur ve listede kalır.</t>
             <!-- Object Spawner Mode -->
             <t id="7300">Bir nesne seç</t>
             <t id="7301">Sıra başına sayı</t>

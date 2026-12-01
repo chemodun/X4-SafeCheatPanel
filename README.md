@@ -43,7 +43,7 @@ Take in account: id of the mod and folder is changed to `safe_cheat_panel`.
   - Available on Nexus Mods: [Print Extension List](https://www.nexusmods.com/x4foundations/mods/2191)
 - **Lua Log API** by [Chem O`Dun](https://next.nexusmods.com/profile/ChemODun/mods?gameId=2659), version **1.01** or higher. Writes the panel's log messages:
   - Available on Nexus Mods: [Lua Log API](https://www.nexusmods.com/x4foundations/mods/2473)
-- **Extra UI API** (optional) by [Chem O`Dun](https://next.nexusmods.com/profile/ChemODun/mods?gameId=2659), version **1.01** or higher. Needed only for the right-click **Teleport to Pilot Seat**:
+- **Extra UI API** (optional) by [Chem O`Dun](https://next.nexusmods.com/profile/ChemODun/mods?gameId=2659), version **1.01** or higher for the right-click **Teleport to Pilot Seat**, version **1.06** or higher for the game's own jobs in the **Ship Spawner**:
   - Available on Nexus Mods: [Extra UI API](https://www.nexusmods.com/x4foundations/mods/2602)
 
 ## Installation
@@ -161,7 +161,7 @@ The right-click menu on the map does the same for a single sector (**Reveal Stat
   - ![Crew Result](docs/images/crew_result.png)
 
 - For non-player-owned ships, optionally assign a job:
-  - With **Extra UI API** installed (optional), the list starts with the game's own jobs the ship fits for the chosen faction. A spawned ship becomes a ship of the picked job: the game counts it among the job's ships and gives it the job's orders, and it keeps the loadout, crew and cargo chosen here. A job's mouseover shows how many ships it has, its quota and maximum, and its wing.
+  - With **Extra UI API** installed (optional), the list starts with the game's own jobs the ship fits for the chosen faction; jobs the game is not running at the moment are left out. A spawned ship becomes a ship of the picked job: the game counts it among the job's ships and gives it the job's orders, and it keeps the loadout, crew and cargo chosen here. A job's mouseover shows how many ships it has, its quota and maximum, and its wing.
   - **Only jobs below their quota** lists only the jobs with fewer ships than the game keeps of them.
   - A commander job can spawn its whole wing with each ship; a job with several basket wares can be limited to one ware; a station trader or miner works for a station of its owner picked below; a static defence ship is spawned in a sector of its owner picked below (at the spot you click when you click inside that sector).
   - Below the line follow the basic jobs (Trade, Mine, Salvage, Build, or Fight), which only give the ship a default order; only those that fit the selected ship are offered, with the best match pre-selected.
@@ -311,7 +311,11 @@ Debug logging can be enabled to write detailed information about the mod's opera
   - Ship Spawner: the game's own **jobs** for ships of other factions, with wing, ware, station and sector picks (needs the optional Extra UI API).
   - Ship Spawner: **Only jobs below their quota** switch.
   - Ship Spawner, extended mode: the factions that build each ship.
+  - Spawner tab: the title shows **(Extended)** while extended mode is in effect.
+- **Changed**
+  - Pre-built installations are collected about five times faster.
 - **Fixed**
+  - After a load the game could run at a fraction of its frame rate until it was restarted: the pre-built installations were collected too early in the load.
   - A failed **Teleport to Pilot Seat** raised a script error.
 
 ### [8.00.47] - 2026-11-25

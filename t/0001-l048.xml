@@ -142,7 +142,15 @@
             <t id="7211">Gdy włączone, utworzone statki otrzymują domyślny rozkaz SI odpowiadający wybranemu zadaniu. Dostępne tylko dla statków nienależących do gracza.</t>
             <t id="7212">Zadanie</t>
             <t id="7213">Wybierz zadanie</t>
+            <t id="7214">Utwórz też skrzydło zadania</t>
+            <t id="7215">Statków tego zadania w galaktyce: %s, limit %s, maksimum %s</t>
+            <t id="7216">Statków tego zadania w galaktyce: %s, tworzone tylko na żądanie</t>
+            <t id="7217">Statki obrony statycznej są tworzone w tym sektorze: w miejscu kliknięcia, jeśli jest w nim, a w przeciwnym razie w wolnym miejscu blisko jego środka.</t>
+            <t id="7218">Utworzone statki pracują dla tej stacji jako jej handlarze lub górnicy.</t>
             <t id="7219">--- Zdefiniowane przez gracza ---</t>
+            <t id="7220">Gdy włączone, utworzone statki stają się statkami wybranego zadania gry: zadanie je liczy i wydaje im swoje rozkazy, a statki zachowują konfigurację, załogę i ładunek wybrane tutaj. Pozycja pod linią daje im tylko ten domyślny rozkaz. Dostępne tylko dla statków nienależących do gracza.</t>
+            <t id="7221">Tylko zadania poniżej limitu</t>
+            <t id="7222">Pokazuje tylko zadania, które mają w galaktyce mniej statków, niż gra ich utrzymuje. Zadania, o które prosi stacja lub sektor, nie mają limitu i pozostają na liście.</t>
             <!-- Object Spawner Mode -->
             <t id="7300">Wybierz obiekt</t>
             <t id="7301">Liczba w rzędzie</t>

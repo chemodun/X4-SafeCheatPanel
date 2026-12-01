@@ -142,7 +142,15 @@
             <t id="7211">Když je zapnuto, vytvořené lodě dostanou výchozí příkaz AI odpovídající zvolené úloze. Dostupné jen pro lodě, které nepatří hráči.</t>
             <t id="7212">Úloha</t>
             <t id="7213">Vyber úlohu</t>
+            <t id="7214">Vytvořit i křídlo úlohy</t>
+            <t id="7215">Lodí této úlohy v galaxii: %s, kvóta %s, maximum %s</t>
+            <t id="7216">Lodí této úlohy v galaxii: %s, vytvářejí se jen na vyžádání</t>
+            <t id="7217">Lodě statické obrany se vytvoří v tomto sektoru: na místě kliknutí, pokud je v něm, jinak na volném místě poblíž jeho středu.</t>
+            <t id="7218">Vytvořené lodě pracují pro tuto stanici jako její obchodníci nebo horníci.</t>
             <t id="7219">--- Definováno hráčem ---</t>
+            <t id="7220">Když je zapnuto, vytvořené lodě se stanou loděmi zvolené herní úlohy: úloha je započítá a dává jim své příkazy a lodě si ponechají výzbroj, posádku a náklad zvolené zde. Položka pod čarou jim dá jen tento výchozí příkaz. Dostupné jen pro lodě, které nepatří hráči.</t>
+            <t id="7221">Jen úlohy pod svou kvótou</t>
+            <t id="7222">Zobrazí jen úlohy, které mají v galaxii méně lodí, než kolik jich hra udržuje. Úlohy, které si vyžádá stanice nebo sektor, nemají kvótu a zůstávají v seznamu.</t>
             <!-- Object Spawner Mode -->
             <t id="7300">Vyber objekt</t>
             <t id="7301">Počet v řadě</t>

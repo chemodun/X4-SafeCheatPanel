@@ -106,7 +106,7 @@ local function jobsFor(macro, owner)
   end
   local jobs = {}
   for _, job in ipairs(list) do
-    -- A job without a text name (EUA then answers its id) is not offered.
+    -- Not offered: a job without a text name (EUA then answers its id) or one the game is not running.
     local named = job.name ~= nil and job.name ~= "" and job.name ~= job.id
     local offered = job.request == nil
     if job.request == "station" then
@@ -114,7 +114,7 @@ local function jobsFor(macro, owner)
     elseif job.request == "sector" then
       offered = #scpJobs.ownerSectors(owner) > 0
     end
-    if named and offered then jobs[#jobs + 1] = job end
+    if named and offered and job.active ~= false then jobs[#jobs + 1] = job end
   end
   scpJobs.scp.trace(string.format("Jobs: %d of %d listed for %s owned by %s", #jobs, #list, tostring(macro), tostring(owner)))
   jobCache = { key = key, jobs = jobs }
@@ -147,9 +147,6 @@ local function describeJob(job)
     lines[1] = string.format(ReadText(1972092427, 7215), job.ships or 0, job.quota or 0, job.maxquota or 0)
   else
     lines[1] = string.format(ReadText(1972092427, 7216), job.ships or 0)
-  end
-  if job.active == false then
-    lines[#lines + 1] = ReadText(1001, 12208)
   end
   if job.wing then
     lines[#lines + 1] = wingLines(job)
