@@ -347,6 +347,13 @@ Debug logging can be enabled to write detailed information about the mod's opera
 [/list]
 [h2][b]Changelog[/b][/h2]
 
+[h2][8.00.49] - 2026-12-??[/h2]
+[list]
+[*] [b]Fixed[/b]
+[list]
+[*] [b]Research[/b] tab: a research no longer looks like it depends on an unrelated one listed above it.
+[/list]
+[/list]
 [h2][8.00.48] - 2026-12-14[/h2]
 [list]
 [*] [b]Added[/b]
