@@ -24,7 +24,7 @@ Take in account: id of the mod and folder is changed to [b]safe_cheat_panel[/b].
 [*] [b]Spawner Tab[/b]: Spawn stations - from a construction plan, armed at a loadout preset, or as a pre-built installation - plus ships (loadout, crew skills, job assignment, cargo) and deployable objects. Player stations can be given a manager, a ship trader and a starting workforce - none of which the game assigns itself.
 [*] [b]Editor[/b]: The same tab edits existing objects. Right-click a player-owned ship or station to load it in, then set crew skills, re-equip it, change a ship's cargo, fill empty control posts or set its workforce. In extended mode any ship's cargo can be changed.
 [*] [b]Destroy Object Tab[/b]: Destroy any destructible map object, selected via the right-click context menu, with a confirmation checkbox before the button arms.
-[*] [b]Invincibility Tab[/b]: Make ships and stations invincible via the right-click context menu, see and release them in one list, and switch on invincibility for the ship the player pilots and the spacesuit.
+[*] [b]Invincibility Tab[/b]: Make ships and stations invincible via the right-click context menu, see and release them in one list, and a switch that keeps invincible whichever ship the player is piloting at the moment, and the spacesuit.
 [*] [b]Right-click context menu[/b]: Spawn station, fix station, spawn ships, spawn objects, edit ship, edit station, force station build completion (current and all faction stations), restock station and station build storage (current and all faction stations), fill station storage (current and all faction stations), teleport the piloted ship or the station the player stands on, teleport player, reveal all stations in sector, clear the fog of war in sector, destroy object, make invincible.
 [*] [b]Two modes[/b]: [b]Normal[/b] (player-owned spawns only) and [b]Extended[/b] (NPC-faction-owned spawns, additional faction options) - switchable via Extension Options.
 [*] [b]Compatible with X4 8.00 and 9.00[/b].
@@ -53,7 +53,7 @@ Take in account: id of the mod and folder is changed to [b]safe_cheat_panel[/b].
 [list]
 [*] Available on Nexus Mods: [url=https://www.nexusmods.com/x4foundations/mods/2473]Lua Log API[/url]
 [/list]
-[*] [b]Extra UI API[/b] (optional) by [url=https://next.nexusmods.com/profile/ChemODun/mods?gameId=2659]Chem O`Dun[/url], version [b]1.01[/b] or higher. Needed only for the right-click [b]Teleport to Pilot Seat[/b]:
+[*] [b]Extra UI API[/b] (optional) by [url=https://next.nexusmods.com/profile/ChemODun/mods?gameId=2659]Chem O`Dun[/url], version [b]1.06[/b] or higher, for the right-click [b]Teleport to Pilot Seat[/b] and the game's own jobs in the [b]Ship Spawner[/b]. An older version installed keeps the whole panel from loading:
 [list]
 [*] Available on Nexus Mods: [url=https://www.nexusmods.com/x4foundations/mods/2602]Extra UI API[/url]
 [/list]
@@ -161,7 +161,7 @@ The right-click menu on the map does the same for a single sector ([b]Reveal Sta
 
 [size=120][u]Ship Spawner[/u][/size]
 [list]
-[*] Select a ship to spawn.
+[*] Select a ship to spawn. In extended mode each ship shows the factions that build it.
 [*] Select a loadout (game defaults: Low/Medium/High, or player-defined loadouts). Ships that come with their own fixed loadout - the ones whose equipment is never sold - offer that [b]Default[/b] instead of the three presets, exactly as the game's own ship configuration screen does. If such a loadout leaves slots free, a second entry, [b]Default (Max)[/b], is offered alongside it: the same equipment, taken out to every slot the hull has. Nothing the ship was not meant to carry is ever fitted.
 [list]
 [*] [spoiler][img]https://raw.githubusercontent.com/chemodun/X4-SafeCheatPanel/refs/heads/main/docs/images/loadout_selection.png[/img][/spoiler]
@@ -174,9 +174,17 @@ The right-click menu on the map does the same for a single sector ([b]Reveal Sta
 [*] [spoiler][img]https://raw.githubusercontent.com/chemodun/X4-SafeCheatPanel/refs/heads/main/docs/images/crew_race_selection.png[/img][/spoiler]
 [*] [spoiler][img]https://raw.githubusercontent.com/chemodun/X4-SafeCheatPanel/refs/heads/main/docs/images/crew_result.png[/img][/spoiler]
 [/list]
-[*] For non-player-owned ships, optionally assign a basic job (Trade, Mine, Salvage, Build, or Fight); only jobs that fit the selected ship are offered, with the best match pre-selected.
+[*] For non-player-owned ships, optionally assign a job:
 [list]
+[*] With [b]Extra UI API[/b] installed (optional), the list starts with the game's own jobs the ship fits for the chosen faction; jobs the game is not running at the moment are left out. A spawned ship becomes a ship of the picked job: the game counts it among the job's ships and gives it the job's orders, and it keeps the loadout, crew and cargo chosen here. A job's mouseover shows how many ships it has, its quota and maximum, and its wing.
+[*] [b]Only jobs below their quota[/b] lists only the jobs with fewer ships than the game keeps of them.
+[*] A commander job can spawn its whole wing with each ship; a job with several basket wares can be limited to one ware; a station trader or miner works for a station of its owner picked below; a static defence ship is spawned in a sector of its owner picked below (at the spot you click when you click inside that sector).
+[*] Below the line follow the basic jobs (Trade, Mine, Salvage, Build, or Fight), which only give the ship a default order; only those that fit the selected ship are offered, with the best match pre-selected. Without [b]Extra UI API[/b] the list holds only these, and the quota switch is not shown.
 [*] [spoiler][img]https://raw.githubusercontent.com/chemodun/X4-SafeCheatPanel/refs/heads/main/docs/images/job_selection.png[/img][/spoiler]
+[*] [spoiler][img]https://raw.githubusercontent.com/chemodun/X4-SafeCheatPanel/refs/heads/main/docs/images/job_wing.png[/img][/spoiler]
+[*] [spoiler][img]https://raw.githubusercontent.com/chemodun/X4-SafeCheatPanel/refs/heads/main/docs/images/job_station_trader.png[/img][/spoiler]
+[*] [spoiler][img]https://raw.githubusercontent.com/chemodun/X4-SafeCheatPanel/refs/heads/main/docs/images/job_sector.png[/img][/spoiler]
+[*] [spoiler][img]https://raw.githubusercontent.com/chemodun/X4-SafeCheatPanel/refs/heads/main/docs/images/job_selection_no_eua.png[/img][/spoiler]
 [/list]
 [*] Set how big the crew is and how it is made up, with two sliders: the crew as a percentage of the ship's crew capacity (the pilot is not counted), and how much of that crew are marines rather than service crew. Both start at a full crew split down the middle, and they override whatever the loadout would have crewed.
 [list]
@@ -262,7 +270,13 @@ In both cases:
 
 [size=125][u]Invincibility Tab[/u][/size]
 [list]
-[*] [b]Invincible Ship[/b]: the ship the player pilots and the player's spacesuit take no hull damage. A ship loses the protection as soon as the player stops piloting it. Right-click [b]Remove Invincibility[/b] on that ship turns the switch off.
+[*] [b]Invincible Ship[/b]: a switch that follows the player, not a chosen ship. While it is on, whichever ship the player is piloting (seated at its helm) and the player's spacesuit take no hull damage.
+[list]
+[*] Switched on, it protects the ship whose pilot seat the player sits in at that moment. Switched on anywhere else (walking a station or a ship's bridge), it protects nothing until the player takes a pilot seat or flies out in the spacesuit.
+[*] A ship loses the protection as soon as the player leaves its pilot seat, even to walk its own bridge, and gets it back when the player sits down again. The next ship the player pilots is protected instead.
+[*] To keep a ship protected while an NPC pilot flies it, or nobody does, use the right-click [b]Make Invincible[/b] instead.
+[*] Right-click [b]Remove Invincibility[/b] on the protected ship turns the switch off.
+[/list]
 [*] [b]Invincible Objects[/b]: every ship and station made invincible via the right-click [b]Make Invincible[/b] action, which is only offered while this tab is open. Shows the name, ID code and sector of each. [b]Remove[/b] releases the object; a list of more than 180 objects shows no [b]Remove[/b] buttons. Right-clicking a row opens the object's context menu, as in the map's object list, with [b]Remove Invincibility[/b] among its actions. The ship protected only by [b]Invincible Ship[/b] is not listed.
 [/list]
 [spoiler][img]https://raw.githubusercontent.com/chemodun/X4-SafeCheatPanel/refs/heads/main/docs/images/invincibility.png[/img][/spoiler]
@@ -322,6 +336,27 @@ Debug logging can be enabled to write detailed information about the mod's opera
 [/list]
 [size=130][u]Changelog[/u][/size]
 
+[size=125][u][8.00.48] - 2026-12-??[/u][/size]
+[list]
+[*] [b]Added[/b]
+[list]
+[*] Ship Spawner: the game's own [b]jobs[/b] for ships of other factions, with wing, ware, station and sector picks (needs the optional Extra UI API).
+[*] Ship Spawner: [b]Only jobs below their quota[/b] switch.
+[*] Ship Spawner, extended mode: the factions that build each ship.
+[*] Spawner tab: the title shows [b](Extended)[/b] while extended mode is in effect.
+[/list]
+[*] [b]Changed[/b]
+[list]
+[*] Pre-built installations are collected about five times faster.
+[*] [b]Invincible Ship[/b]: the tooltip explains that the protection follows the pilot seat.
+[*] [b]Extra UI API[/b] (optional) is required at version 1.06 or higher.
+[/list]
+[*] [b]Fixed[/b]
+[list]
+[*] After a load the game could run at a fraction of its frame rate until it was restarted: the pre-built installations were collected too early in the load.
+[*] A failed [b]Teleport to Pilot Seat[/b] raised a script error.
+[/list]
+[/list]
 [size=125][u][8.00.47] - 2026-11-25[/u][/size]
 [list]
 [*] [b]Added[/b]
