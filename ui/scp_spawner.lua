@@ -216,6 +216,15 @@ local state = {
     race       = nil, -- crew race id from MD, "scpMixed", or nil until the answer arrives
     addManager = false,
     addTrader  = false,
+    -- Another faction's ship: its owner, current game job ({ id, name } or nil) and the job to move it to.
+    owner         = nil,
+    job           = nil,
+    jobAssign     = false,
+    jobPick       = nil,
+    jobBelowQuota = false,
+    jobWing       = false,
+    jobWare       = nil,
+    jobStation    = nil,
   },
   crew = scpCrew.newState(),
   crewSize = scpCrewSize.newState(),
@@ -807,6 +816,7 @@ function scpSpawner.startEdit(isStation)
     macro         = GetComponentData(object, "macro"),
     addManager    = false,
     addTrader     = false,
+    jobAssign     = false,
   }
   if not isStation then
     state.target.cargo = scpCargo.newState()
@@ -814,8 +824,11 @@ function scpSpawner.startEdit(isStation)
   end
   -- Crew baselines are seeded on every render, not here, so they stay right after an apply.
   if not state.target.isPlayerOwned then
-    -- Another faction's ship: cargo only, so neither the loadout nor the crew race is needed.
-    scpSpawner.scp.debug("Edit: target set to " .. tostring(object) .. " (foreign ship, cargo only)")
+    -- Another faction's ship: cargo and game job only, so neither the loadout nor the crew race is needed.
+    state.target.owner = GetComponentData(object, "owner")
+    state.target.job = scpJobs.currentJob(object)
+    scpSpawner.scp.debug("Edit: target set to " .. tostring(object) .. " (foreign ship, cargo and job), job "
+      .. tostring(state.target.job and state.target.job.id))
     scpHelpers.interactMenuFinishAction()
     menu.refreshInfoFrame()
     return
@@ -859,6 +872,7 @@ function scpSpawner.resetEdit()
   state.target.newLoadout = state.target.loadout
   state.target.addManager = false
   state.target.addTrader = false
+  state.target.jobAssign = false
   if state.target.cargo ~= nil then
     scpCargo.revert(state.target.cargo)
   end
@@ -871,7 +885,7 @@ function scpSpawner.hasEditChanges()
     return state.target.addManager or state.target.addTrader or scpWorkforce.hasChanges(state.workforce)
   end
   return state.target.newLoadout ~= state.target.loadout or scpCrewSize.hasChanges(state.crewSize)
-      or scpCargo.hasChanges(state.target.cargo)
+      or scpCargo.hasChanges(state.target.cargo) or (state.target.jobAssign and state.target.jobPick ~= nil)
 end
 
 function scpSpawner.onObjectInspected(_, param)
@@ -893,14 +907,44 @@ function scpSpawner.onObjectEdited()
     state.target.loadout = state.target.newLoadout
     if IsValidComponent(state.target.object) then
       scpCargo.seed(state.target.cargo, state.target.object)
+      if not state.target.isPlayerOwned then
+        state.target.job = scpJobs.currentJob(state.target.object)
+        state.target.jobAssign = false
+      end
     end
   end
   menu.refreshInfoFrame()
 end
 
+---Moves the edited ship of another faction to the picked game job, with its wing, ware and station picks.
+local function assignTargetJob(object)
+  local target = state.target
+  local jobId = scpJobs.jobIdOf(target.jobPick)
+  local job = scpJobs.findJob(target.macro, target.owner, jobId)
+  if job == nil then
+    scpSpawner.scp.warning(string.format("Edit: job %s not offered for %s owned by %s, ship unchanged", tostring(jobId), tostring(target.macro), tostring(target.owner)))
+    return
+  end
+  local options = { wing = (job.wing ~= nil and target.jobWing) or nil }
+  local ware = scpJobs.pick(scpJobs.wareOptions(job), target.jobWare)
+  if ware ~= nil and ware ~= scpJobs.ALL_WARES then options.ware = ware end
+  if job.request == "station" then
+    local station = scpJobs.pick(scpJobs.ownerStations(target.owner), target.jobStation)
+    if station == nil then
+      scpSpawner.scp.warning(string.format("Edit: job %s needs a station of %s, none known, ship unchanged", job.id, tostring(target.owner)))
+      return
+    end
+    options.station = ConvertStringTo64Bit(station)
+  end
+  scpJobs.assignShip(object, job.id, options)
+end
+
 function scpSpawner.applyEdit()
   local object = validateTarget()
   if object == nil then return end
+  if not state.target.isStation and not state.target.isPlayerOwned and state.target.jobAssign then
+    assignTargetJob(object)
+  end
   -- Components crossing AddUITriggeredEvent must be LuaIDs, not the 64-bit ids used locally.
   local data = {
     object    = ConvertStringToLuaID(tostring(object)),
@@ -1349,48 +1393,49 @@ function scpSpawner.getStationSpawnCategories()
   return categories
 end
 
----Wing, ware, station and sector rows of a picked game job.
-local function addGameJobRows(rowGroup, numDisplayed, scp)
-  local sel = state.ships_sel
-  local job = scpJobs.findJob(sel.id, sel.ownerId, scpJobs.jobIdOf(sel.purpose))
+---Wing, ware, station and sector rows of a picked game job. ctx: job, owner, picks (holds jobWing, jobWare,
+---jobStation, jobSector), active, set(id, field), editing (an edited ship stays where it is: no sector row).
+local function addGameJobRows(rowGroup, numDisplayed, scp, ctx)
+  local job, picks = ctx.job, ctx.picks
   if job == nil then return numDisplayed end
   if job.wing then
     numDisplayed = scp.menuHelper.createCheckBoxOnLeft(rowGroup, true, numDisplayed, {
-      checked       = sel.jobWing,
-      active        = sel.assignPurpose,
+      checked       = picks.jobWing,
+      active        = ctx.active,
       text          = ReadText(1972092427, 7214),
       mouseOverText = scpJobs.wingText(job),
       textColIndex  = 2,
       checkBoxColIndex = nil,
       textColor     = nil,
       fixed         = nil,
-      onClick       = function(_, checked) scpSpawner.setShipSpawnData(checked, "jobWing") end,
+      onClick       = function(_, checked) ctx.set(checked, "jobWing") end,
     })
   end
   local lists = {}
   local wares = scpJobs.wareOptions(job)
   if #wares > 0 then
-    sel.jobWare = scpJobs.pick(wares, sel.jobWare)
-    lists[#lists + 1] = { data = wares, current = sel.jobWare, field = "jobWare", text = ReadText(1001, 45) }
+    picks.jobWare = scpJobs.pick(wares, picks.jobWare)
+    lists[#lists + 1] = { data = wares, current = picks.jobWare, field = "jobWare", text = ReadText(1001, 45) }
   end
   if job.request == "station" then
-    local stations = scpJobs.ownerStations(sel.ownerId)
-    sel.jobStation = scpJobs.pick(stations, sel.jobStation)
-    lists[#lists + 1] = { data = stations, current = sel.jobStation, field = "jobStation", text = ReadText(1001, 3), mouseOverText = ReadText(1972092427, 7218) }
-  elseif job.request == "sector" then
-    local sectors = scpJobs.ownerSectors(sel.ownerId)
-    sel.jobSector = scpJobs.pick(sectors, sel.jobSector)
-    lists[#lists + 1] = { data = sectors, current = sel.jobSector, field = "jobSector", text = ReadText(1001, 11284), mouseOverText = ReadText(1972092427, 7217) }
+    local stations = scpJobs.ownerStations(ctx.owner)
+    picks.jobStation = scpJobs.pick(stations, picks.jobStation)
+    lists[#lists + 1] = { data = stations, current = picks.jobStation, field = "jobStation", text = ReadText(1001, 3),
+      mouseOverText = ReadText(1972092427, ctx.editing and 7225 or 7218) }
+  elseif job.request == "sector" and not ctx.editing then
+    local sectors = scpJobs.ownerSectors(ctx.owner)
+    picks.jobSector = scpJobs.pick(sectors, picks.jobSector)
+    lists[#lists + 1] = { data = sectors, current = picks.jobSector, field = "jobSector", text = ReadText(1001, 11284), mouseOverText = ReadText(1972092427, 7217) }
   end
   for _, list in ipairs(lists) do
     numDisplayed = scp.menuHelper.createDropDown(rowGroup, true, numDisplayed, {
-      active           = sel.assignPurpose,
+      active           = ctx.active,
       dropDownData     = list.data,
       startOption      = list.current,
       text             = list.text,
       mouseOverText    = list.mouseOverText,
       textOverride     = "",
-      onConfirmed      = function(_, id) scpSpawner.setShipSpawnData(id, list.field) end,
+      onConfirmed      = function(_, id) ctx.set(id, list.field) end,
       textColIndex     = nil,
       dropDownColIndex = 3,
       dropDownSpan     = nil,
@@ -1541,7 +1586,15 @@ function scpSpawner.createShipMenu(frameTable, numDisplayed, scp)
         fixed            = nil,
         isHeader         = nil,
       })
-      numDisplayed = addGameJobRows(rowGroup, numDisplayed, scp)
+      local sel = state.ships_sel
+      numDisplayed = addGameJobRows(rowGroup, numDisplayed, scp, {
+        job     = scpJobs.findJob(sel.id, sel.ownerId, scpJobs.jobIdOf(sel.purpose)),
+        owner   = sel.ownerId,
+        picks   = sel,
+        active  = sel.assignPurpose,
+        set     = scpSpawner.setShipSpawnData,
+        editing = false,
+      })
     end
   end
 
@@ -1676,6 +1729,84 @@ local function addRaceRow(rowGroup, numDisplayed, scp)
   })
 end
 
+---Another faction's ship: its current game job, and a job to move it to (Extra UI API).
+local function addEditJobRows(frameTable, numDisplayed, scp)
+  local target = state.target
+  if not scpJobs.available() then return numDisplayed end
+  local hasJobs = scpJobs.hasJobs(target.macro, target.owner)
+  if target.job == nil and not hasJobs then return numDisplayed end
+
+  numDisplayed = scp.menuHelper.createTitle(frameTable, numDisplayed, {
+    text  = ReadText(1972092427, 7213),
+    fixed = nil,
+  })
+  local rowGroup = scp.isV9 and frameTable:addRowGroup({}) or frameTable
+  numDisplayed = scp.menuHelper.createDoubleText(rowGroup, nil, numDisplayed, {
+    text               = ReadText(1972092427, 7223),
+    secondText         = target.job and string.format("%s [%s]", target.job.name, target.job.id) or ReadText(1001, 34),
+    secondTextColIndex = 3,
+  })
+  if not hasJobs then return numDisplayed end
+
+  -- Static defence needs the ship in a sector of its owner; the ship is not moved.
+  local sector = GetComponentData(target.object, "sectorid")
+  local inOwnSector = sector ~= nil and GetComponentData(ConvertStringTo64Bit(tostring(sector)), "owner") == target.owner
+  local options, defaultJob = scpJobs.options(target.macro, target.owner, target.jobBelowQuota, not inOwnSector)
+  -- The game refuses a ship its own job, so that one is not offered.
+  local current = scpJobs.optionIdOf(target.job and target.job.id)
+  for i = #options, 1, -1 do
+    if options[i].id == current then table.remove(options, i) end
+  end
+  if defaultJob == current then defaultJob = options[1] and options[1].id or nil end
+  if not isOptionOffered(options, target.jobPick) then target.jobPick = defaultJob end
+
+  numDisplayed = scp.menuHelper.createCheckBoxOnLeft(rowGroup, true, numDisplayed, {
+    checked       = target.jobAssign and #options > 0,
+    active        = #options > 0,
+    text          = ReadText(1972092427, 7210),
+    mouseOverText = ReadText(1972092427, 7224),
+    textColIndex  = 2,
+    checkBoxColIndex = nil,
+    textColor     = nil,
+    fixed         = nil,
+    onClick       = function(_, checked) scpSpawner.setEditData(checked, "jobAssign") end,
+  })
+  numDisplayed = scp.menuHelper.createCheckBoxOnLeft(rowGroup, true, numDisplayed, {
+    checked       = target.jobBelowQuota,
+    active        = true,
+    text          = ReadText(1972092427, 7221),
+    mouseOverText = ReadText(1972092427, 7222),
+    textColIndex  = 2,
+    checkBoxColIndex = nil,
+    textColor     = nil,
+    fixed         = nil,
+    onClick       = function(_, checked) scpSpawner.setEditData(checked, "jobBelowQuota") end,
+  })
+  if #options == 0 then return numDisplayed end
+  numDisplayed = scp.menuHelper.createDropDown(rowGroup, true, numDisplayed, {
+    active           = target.jobAssign,
+    dropDownData     = options,
+    startOption      = target.jobPick,
+    text             = ReadText(1972092427, 7212),
+    textOverride     = "",
+    onConfirmed      = function(_, id) scpSpawner.setEditData(id, "jobPick") end,
+    textColIndex     = nil,
+    dropDownColIndex = 3,
+    dropDownSpan     = nil,
+    textColor        = nil,
+    fixed            = nil,
+    isHeader         = nil,
+  })
+  return addGameJobRows(rowGroup, numDisplayed, scp, {
+    job     = scpJobs.findJob(target.macro, target.owner, scpJobs.jobIdOf(target.jobPick)),
+    owner   = target.owner,
+    picks   = target,
+    active  = target.jobAssign,
+    set     = scpSpawner.setEditData,
+    editing = true,
+  })
+end
+
 function scpSpawner.createShipEditMenu(frameTable, numDisplayed, scp)
   local isV9 = scp.isV9
   local object = state.target.object
@@ -1686,6 +1817,7 @@ function scpSpawner.createShipEditMenu(frameTable, numDisplayed, scp)
   numDisplayed = addTargetInfoRow(rowGroup, numDisplayed, scp, object)
 
   if not state.target.isPlayerOwned then
+    numDisplayed = addEditJobRows(frameTable, numDisplayed, scp)
     numDisplayed = scpCargo.addRows(frameTable, numDisplayed, scp, state.target.cargo, scpCargo.shipGroups(object))
     if not isV9 then
       frameTable:addEmptyRow(Helper.standardTextHeight / 2, { fixed = true })
@@ -1903,6 +2035,9 @@ function scpSpawner.setEditData(id, dataType)
   elseif dataType == "addTrader" then
     state.target.addTrader = id
     state.crew.targets.trader = id and (state.crew.targets.trader or 3) or nil
+  elseif dataType == "jobAssign" or dataType == "jobPick" or dataType == "jobBelowQuota"
+      or dataType == "jobWing" or dataType == "jobWare" or dataType == "jobStation" then
+    state.target[dataType] = id
   end
   menu.refreshInfoFrame()
 end

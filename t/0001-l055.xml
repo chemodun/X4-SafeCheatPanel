@@ -151,6 +151,9 @@
             <t id="7220">Quando ativado, as naves geradas se tornam naves da tarefa escolhida: a tarefa as conta e lhes dá suas ordens, e elas mantêm o carregamento, a equipe e a carga escolhidos aqui. Uma entrada abaixo da linha só lhes dá essa ordem predefinida. Só disponível para naves que não pertencem ao jogador.</t>
             <t id="7221">Apenas tarefas abaixo da quota</t>
             <t id="7222">Mostra apenas as tarefas com menos naves na galáxia do que o jogo mantém. Tarefas pedidas por uma estação ou um setor não têm quota e continuam na lista.</t>
+            <t id="7223">Tarefa atual</t>
+            <t id="7224">Quando ativado, Aplicar torna a nave uma nave da tarefa escolhida: a tarefa a conta e lhe dá suas ordens, e a nave mantém seu carregamento, sua equipe e sua carga.</t>
+            <t id="7225">A nave trabalha para esta estação como comerciante ou minerador.</t>
             <!-- Object Spawner Mode -->
             <t id="7300">Escolhe um objeto</t>
             <t id="7301">Quantidade por fila</t>

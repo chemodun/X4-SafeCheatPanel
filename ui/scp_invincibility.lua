@@ -148,7 +148,8 @@ function scpInvincibility.createSection(frameTable, numDisplayed, scp)
     text            = ReadText(PAGE_ID, 1112),
     mouseOverText   = ReadText(PAGE_ID, 1113),
     buttonText      = isPlayerInvincible and ReadText(PAGE_ID, 1401) or ReadText(1001, 8986),
-    buttonTextColor = isPlayerInvincible and Color["text_negative"] or Color["text_positive"],
+    -- A light red: plain red cannot be read on a highlighted button.
+    buttonTextColor = isPlayerInvincible and Color["text_enemy"] or Color["text_positive"],
     onClick         = function() scpInvincibility.setPlayerInvincible(not isPlayerInvincible) end,
     fixed           = true,
   })

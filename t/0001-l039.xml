@@ -151,6 +151,9 @@
             <t id="7220">Se attivo, le navi generate diventano navi dell'incarico scelto: l'incarico le conta e dà loro i suoi ordini, e mantengono la configurazione, l'equipaggio e il carico scelti qui. Una voce sotto la linea dà loro solo quell'ordine predefinito. Disponibile solo per navi non appartenenti al giocatore.</t>
             <t id="7221">Solo incarichi sotto la loro quota</t>
             <t id="7222">Mostra solo gli incarichi che hanno meno navi nella galassia di quante il gioco ne mantenga. Gli incarichi richiesti da una stazione o da un settore non hanno quota e restano in elenco.</t>
+            <t id="7223">Incarico attuale</t>
+            <t id="7224">Se attivo, Applica rende la nave una nave dell'incarico scelto: l'incarico la conta e le dà i suoi ordini, e la nave mantiene la sua configurazione, l'equipaggio e il carico.</t>
+            <t id="7225">La nave lavora per questa stazione come suo mercante o estrattore minerario.</t>
             <!-- Object Spawner Mode -->
             <t id="7300">Scegli un oggetto</t>
             <t id="7301">Numero per fila</t>

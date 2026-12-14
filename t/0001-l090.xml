@@ -151,6 +151,9 @@
             <t id="7220">Etkinleştirildiğinde, oluşturulan gemiler seçilen oyun görevinin gemileri olur: görev onları sayar ve onlara emirlerini verir, gemiler de burada seçilen donanımı, mürettebatı ve kargoyu korur. Çizginin altındaki bir giriş onlara yalnızca o varsayılan emri verir. Yalnızca oyuncuya ait olmayan gemiler için kullanılabilir.</t>
             <t id="7221">Yalnızca kotasının altındaki görevler</t>
             <t id="7222">Yalnızca galakside oyunun tuttuğundan daha az gemisi olan görevleri listeler. Bir istasyonun veya sektörün istediği görevlerin kotası yoktur ve listede kalır.</t>
+            <t id="7223">Mevcut görev</t>
+            <t id="7224">Etkinleştirildiğinde, Uygula gemiyi seçilen oyun görevinin gemisi yapar: görev onu sayar ve ona emirlerini verir, gemi de donanımını, mürettebatını ve kargosunu korur.</t>
+            <t id="7225">Gemi bu istasyon için tüccar ya da madenci olarak çalışır.</t>
             <!-- Object Spawner Mode -->
             <t id="7300">Bir nesne seç</t>
             <t id="7301">Sıra başına sayı</t>

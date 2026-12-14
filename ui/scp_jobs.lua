@@ -44,6 +44,10 @@ function scpJobs.reset()
   ownerCache = {}
 end
 
+function scpJobs.optionIdOf(jobId)
+  return jobId and (OPTION_PREFIX .. jobId) or nil
+end
+
 function scpJobs.jobIdOf(optionId)
   if type(optionId) ~= "string" or optionId:sub(1, #OPTION_PREFIX) ~= OPTION_PREFIX then return nil end
   return optionId:sub(#OPTION_PREFIX + 1)
@@ -62,9 +66,9 @@ function scpJobs.ownerStations(owner)
     local list = {}
     for _, station in ipairs(GetContainedStationsByOwner(owner) or {}) do
       local id = ConvertStringTo64Bit(tostring(station))
-      local name, idcode, realclassid, sector, isDefence = GetComponentData(id, "name", "idcode", "realclassid", "sectorid", "isdefencestation")
+      local name, idcode, realclassid, sector, isDefence, isKnown = GetComponentData(id, "name", "idcode", "realclassid", "sectorid", "isdefencestation", "isknown")
       -- A defence platform neither trades nor takes mined wares.
-      if Helper.isComponentClass(realclassid, "station") and not isDefence then
+      if isKnown and Helper.isComponentClass(realclassid, "station") and not isDefence then
         local sectorName = sector and GetComponentData(ConvertStringTo64Bit(tostring(sector)), "name") or ""
         list[#list + 1] = option(tostring(id), string.format("%s (%s) - %s", tostring(name), tostring(idcode), tostring(sectorName)))
       end
@@ -85,7 +89,10 @@ function scpJobs.ownerSectors(owner)
       n = tonumber(C.GetSectorsByOwner(buf, n, owner))
       for i = 0, n - 1 do
         local id = ConvertStringTo64Bit(tostring(buf[i]))
-        list[#list + 1] = option(tostring(id), tostring(GetComponentData(id, "name")))
+        local name, isKnown = GetComponentData(id, "name", "isknown")
+        if isKnown then
+          list[#list + 1] = option(tostring(id), tostring(name))
+        end
       end
     end
     table.sort(list, sortText)
@@ -160,11 +167,13 @@ end
 
 ---Dropdown entries for the jobs, and the one to preselect: the largest quota the game fills itself.
 ---belowQuota keeps the quota jobs with fewer ships than their quota; request-only jobs have none and stay.
-function scpJobs.options(macro, owner, belowQuota)
+---noSectorJobs drops the static defence jobs, for a ship outside its owner's sectors.
+function scpJobs.options(macro, owner, belowQuota, noSectorJobs)
   local options = {}
   local best, bestQuota = nil, 0
   for _, job in ipairs(jobsFor(macro, owner)) do
-    if not belowQuota or job.request ~= nil or (job.ships or 0) < (job.quota or 0) then
+    local fits = not (noSectorJobs and job.request == "sector")
+    if fits and (not belowQuota or job.request ~= nil or (job.ships or 0) < (job.quota or 0)) then
       local entry = option(OPTION_PREFIX .. job.id, string.format("%s [%s]", job.name, job.id), describeJob(job))
       options[#options + 1] = entry
       if job.request == nil and (job.quota or 0) > bestQuota then
@@ -201,6 +210,36 @@ end
 local function shipName(ship)
   local name, idcode = GetComponentData(ship, "name", "idcode")
   return string.format("%s (%s)", tostring(name), tostring(idcode))
+end
+
+---The job a ship works for, read from its script properties: { id, name }, or nil.
+function scpJobs.currentJob(ship)
+  if not scpJobs.available() or type(ExtraUI.RunScriptAction) ~= "function" then return nil end
+  local R, object = ExtraUI.ScriptResult, ExtraUI.ScriptObject(ship)
+  local ok, result = ExtraUI.RunScriptAction("set_value", { name = R, exact = { "if %1.isjobship then %1.job else ''", object } })
+  local id = ok and result and result.name or nil
+  if type(id) ~= "string" or id == "" then return nil end
+  local okName, named = ExtraUI.RunScriptAction("set_value", { name = R, exact = { "%1.jobname", object } })
+  local name = okName and named and named.name or nil
+  return { id = id, name = (type(name) == "string" and name ~= "") and name or id }
+end
+
+---Moves an existing ship to a job; true when the game took it.
+function scpJobs.assignShip(ship, jobId, options)
+  if not scpJobs.available() then return false end
+  local name = shipName(ship)
+  local done, wing, warnings = ExtraUI.AssignShipJob(ship, jobId, options)
+  jobCache = {}
+  if not done then
+    scpJobs.scp.warning(string.format("Job %s refused for %s: %s", jobId, name, tostring(wing)))
+    return false
+  end
+  scpJobs.scp.debug(string.format("Job %s: %s bound, wing %d, ware %s, station %s",
+    jobId, name, #(wing or {}), tostring(options and options.ware), tostring(options and options.station)))
+  for _, warning in ipairs(warnings or {}) do
+    scpJobs.scp.warning(string.format("Job %s: %s: %s", jobId, name, tostring(warning)))
+  end
+  return true
 end
 
 function scpJobs.onBegin(_, param)

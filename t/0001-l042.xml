@@ -151,6 +151,9 @@
             <t id="7220">Když je zapnuto, vytvořené lodě se stanou loděmi zvolené herní úlohy: úloha je započítá a dává jim své příkazy a lodě si ponechají výzbroj, posádku a náklad zvolené zde. Položka pod čarou jim dá jen tento výchozí příkaz. Dostupné jen pro lodě, které nepatří hráči.</t>
             <t id="7221">Jen úlohy pod svou kvótou</t>
             <t id="7222">Zobrazí jen úlohy, které mají v galaxii méně lodí, než kolik jich hra udržuje. Úlohy, které si vyžádá stanice nebo sektor, nemají kvótu a zůstávají v seznamu.</t>
+            <t id="7223">Aktuální úloha</t>
+            <t id="7224">Když je zapnuto, Použít udělá z lodi loď zvolené herní úlohy: úloha ji započítá a dává jí své příkazy a loď si ponechá svou výzbroj, posádku a náklad.</t>
+            <t id="7225">Loď pracuje pro tuto stanici jako její obchodník nebo horník.</t>
             <!-- Object Spawner Mode -->
             <t id="7300">Vyber objekt</t>
             <t id="7301">Počet v řadě</t>

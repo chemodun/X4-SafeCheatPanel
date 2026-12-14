@@ -151,6 +151,9 @@
             <t id="7220">Wenn aktiviert, werden die erzeugten Schiffe zu Schiffen der gewählten Spielaufgabe: Die Aufgabe zählt sie und gibt ihnen ihre Befehle, und sie behalten die hier gewählte Ausrüstung, Crew und Fracht. Ein Eintrag unter der Linie gibt ihnen nur diesen Standardbefehl. Nur für Schiffe verfügbar, die nicht dem Spieler gehören.</t>
             <t id="7221">Nur Aufgaben unter ihrer Quote</t>
             <t id="7222">Zeigt nur die Aufgaben, die in der Galaxie weniger Schiffe haben, als das Spiel für sie vorsieht. Aufgaben, die eine Station oder ein Sektor anfordert, haben keine Quote und bleiben in der Liste.</t>
+            <t id="7223">Aktuelle Aufgabe</t>
+            <t id="7224">Wenn aktiviert, macht Übernehmen das Schiff zu einem Schiff der gewählten Spielaufgabe: Die Aufgabe zählt es und gibt ihm ihre Befehle, und es behält seine Ausrüstung, Crew und Fracht.</t>
+            <t id="7225">Das Schiff arbeitet als Händler oder Schürfer für diese Station.</t>
             <!-- Object Spawner Mode -->
             <t id="7300">Objekt wählen</t>
             <t id="7301">Anzahl pro Reihe</t>

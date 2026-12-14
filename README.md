@@ -22,7 +22,7 @@ Take in account: id of the mod and folder is changed to `safe_cheat_panel`.
 - **Factions Tab**: Edit faction relations with the player and between non-player factions.
 - **Galaxy/Sectors Tab**: Reveal sectors on the map at three levels of detail, or reveal all at once. Reveal every station, or clear the fog of war, in all known sectors.
 - **Spawner Tab**: Spawn stations - from a construction plan, armed at a loadout preset, or as a pre-built installation - plus ships (loadout, crew skills, job assignment, cargo) and deployable objects. Player stations can be given a manager, a ship trader and a starting workforce - none of which the game assigns itself.
-- **Editor**: The same tab edits existing objects. Right-click a player-owned ship or station to load it in, then set crew skills, re-equip it, change a ship's cargo, fill empty control posts or set its workforce. In extended mode any ship's cargo can be changed.
+- **Editor**: The same tab edits existing objects. Right-click a player-owned ship or station to load it in, then set crew skills, re-equip it, change a ship's cargo, fill empty control posts or set its workforce. In extended mode any ship's cargo can be changed, and its game job too.
 - **Destroy Object Tab**: Destroy any destructible map object, selected via the right-click context menu, with a confirmation checkbox before the button arms.
 - **Invincibility Tab**: Make ships and stations invincible via the right-click context menu, see and release them in one list, and a switch that keeps invincible whichever ship the player is piloting at the moment, and the spacesuit.
 - **Right-click context menu**: Spawn station, fix station, spawn ships, spawn objects, edit ship, edit station, force station build completion (current and all faction stations), restock station and station build storage (current and all faction stations), fill station storage (current and all faction stations), teleport the piloted ship or the station the player stands on, teleport player, reveal all stations in sector, clear the fog of war in sector, destroy object, make invincible.
@@ -43,7 +43,7 @@ Take in account: id of the mod and folder is changed to `safe_cheat_panel`.
   - Available on Nexus Mods: [Print Extension List](https://www.nexusmods.com/x4foundations/mods/2191)
 - **Lua Log API** by [Chem O`Dun](https://next.nexusmods.com/profile/ChemODun/mods?gameId=2659), version **1.01** or higher. Writes the panel's log messages:
   - Available on Nexus Mods: [Lua Log API](https://www.nexusmods.com/x4foundations/mods/2473)
-- **Extra UI API** (optional) by [Chem O`Dun](https://next.nexusmods.com/profile/ChemODun/mods?gameId=2659), version **1.06** or higher, for the right-click **Teleport to Pilot Seat** and the game's own jobs in the **Ship Spawner**. An older version installed keeps the whole panel from loading:
+- **Extra UI API** (optional) by [Chem O`Dun](https://next.nexusmods.com/profile/ChemODun/mods?gameId=2659), version **1.06** or higher, for the right-click **Teleport to Pilot Seat** and the game's own jobs in the **Ship Spawner** and in edit mode. An older version installed keeps the whole panel from loading:
   - Available on Nexus Mods: [Extra UI API](https://www.nexusmods.com/x4foundations/mods/2602)
 
 ## Installation
@@ -163,7 +163,7 @@ The right-click menu on the map does the same for a single sector (**Reveal Stat
 - For non-player-owned ships, optionally assign a job:
   - With **Extra UI API** installed (optional), the list starts with the game's own jobs the ship fits for the chosen faction; jobs the game is not running at the moment are left out. A spawned ship becomes a ship of the picked job: the game counts it among the job's ships and gives it the job's orders, and it keeps the loadout, crew and cargo chosen here. A job's mouseover shows how many ships it has, its quota and maximum, and its wing.
   - **Only jobs below their quota** lists only the jobs with fewer ships than the game keeps of them.
-  - A commander job can spawn its whole wing with each ship; a job with several basket wares can be limited to one ware; a station trader or miner works for a station of its owner picked below; a static defence ship is spawned in a sector of its owner picked below (at the spot you click when you click inside that sector).
+  - A commander job can spawn its whole wing with each ship; a job with several basket wares can be limited to one ware; a station trader or miner works for a station of its owner picked below; a static defence ship is spawned in a sector of its owner picked below (at the spot you click when you click inside that sector). Both lists hold only the stations and sectors you know.
   - Below the line follow the basic jobs (Trade, Mine, Salvage, Build, or Fight), which only give the ship a default order; only those that fit the selected ship are offered, with the best match pre-selected. Without **Extra UI API** the list holds only these, and the quota switch is not shown.
   - ![Job Selection](docs/images/job_selection.png)
   - ![Job With Its Wing](docs/images/job_wing.png)
@@ -205,7 +205,7 @@ Ships spawned for any faction other than the player carry the game's own loot fo
 
 #### Editing an Existing Ship or Station
 
-Right-click a player-owned ship or station while the Spawner tab is open and choose **Edit Ship** or **Edit Station**. The tab switches to edit mode and loads its current configuration. Spawning is unavailable until it is released; right-clicking another object switches to it. In extended mode **Edit Ship** also takes another faction's ship, for its cargo only.
+Right-click a player-owned ship or station while the Spawner tab is open and choose **Edit Ship** or **Edit Station**. The tab switches to edit mode and loads its current configuration. Spawning is unavailable until it is released; right-clicking another object switches to it. In extended mode **Edit Ship** also takes another faction's ship, for its cargo and its game job.
 
 For a ship:
 
@@ -219,6 +219,15 @@ For a ship:
 - The same two crew sliders as on a spawn, but starting on what the ship actually has, so an untouched slider changes nothing. Raising the crew hires; lowering it dismisses the weakest first. Moving the marine share re-assigns crew already on board before anybody is dismissed.
 - Set Pilot/Captain, Marines and Service Crew skill levels via 1-5 star sliders; each label shows the current average.
 - The cargo: a slider for each ware on board, and **Add new ware** for more. On apply every ware is set to exactly its amount; 0 removes it.
+
+For another faction's ship (extended mode):
+
+- The cargo, as for a player-owned ship.
+- With **Extra UI API** installed (optional): **Current job** names the game job the ship works for, or **None**.
+- **Assign Job** moves the ship to another game job of its owner, picked as on a spawn: the quota switch, the wing, the ware and the station. On apply the game counts it among that job's ships and gives it the job's orders; the ship keeps its loadout, crew and cargo, and stays where it is. Its current job is not offered, and static defence jobs only while the ship is in a sector of its owner.
+
+![Current Job of a Ship](docs/images/editing_a_ship_current_job.png)
+![Editing a Ship's Job](docs/images/editing_a_ship_job.png)
 
 For a station:
 
@@ -281,7 +290,7 @@ Right-clicking on the map gives access to the following actions, depending on th
 - **Teleport To**: Teleports the player character to the clicked object or position.
 - **Teleport to Pilot Seat**: Puts the player at the helm of the clicked player-owned ship, from anywhere; a pilot on the post leaves it and returns once the player gets up. Only with **Extra UI API** installed.
 - **Destroy Object**: Sets the clicked object as the target on the Destroy Object tab. Only offered while that tab is open. The player's own currently-piloted ship, gates, highway entry/exit gates, and super highways cannot be targeted.
-- **Edit Ship**: Loads the clicked ship into the Spawner tab for editing. Only offered while that tab is open, and only for player-owned ships; *in* **extended** *mode any ship, for its cargo only*. Stays available while another object is loaded, so you can switch targets directly.
+- **Edit Ship**: Loads the clicked ship into the Spawner tab for editing. Only offered while that tab is open, and only for player-owned ships; *in* **extended** *mode any ship, for its cargo and game job*. Stays available while another object is loaded, so you can switch targets directly.
 - **Edit Station**: Loads the clicked station into the Spawner tab for editing. Only offered while that tab is open, and only for player-owned stations. Stays available while another object is loaded.
 - **Make Invincible** / **Remove Invincibility**: Switches full invincibility on or off for the clicked ship or station: no hull damage to the object, a ship's engines, shields and turrets, or a station's modules, turrets and shields; shield strength still drops and recharges. Modules and equipment added later are covered too. Only offered while the Invincibility tab is open. Player-owned ships and stations; *in* **extended** *mode any ship or station*.
 
@@ -313,17 +322,20 @@ Debug logging can be enabled to write detailed information about the mod's opera
 
 ## Changelog
 
-### [8.00.48] - 2026-12-??
+### [8.00.48] - 2026-12-14
 
 - **Added**
   - Ship Spawner: the game's own **jobs** for ships of other factions, with wing, ware, station and sector picks (needs the optional Extra UI API).
   - Ship Spawner: **Only jobs below their quota** switch.
+  - Edit mode, extended: another faction's ship shows its current game job and can be moved to another one (needs the optional Extra UI API).
   - Ship Spawner, extended mode: the factions that build each ship.
   - Spawner tab: the title shows **(Extended)** while extended mode is in effect.
 - **Changed**
   - Pre-built installations are collected about five times faster.
   - **Invincible Ship**: the tooltip explains that the protection follows the pilot seat.
   - **Extra UI API** (optional) is required at version 1.06 or higher.
+  - Job station and sector picks list only the stations and sectors you know.
+  - **Disable**, **Destroy** and **Lock** button texts are light red, readable on a highlighted button.
 - **Fixed**
   - After a load the game could run at a fraction of its frame rate until it was restarted: the pre-built installations were collected too early in the load.
   - A failed **Teleport to Pilot Seat** raised a script error.

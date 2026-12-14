@@ -109,7 +109,7 @@ function scpResearch.createSection(frameTable, numDisplayed, scp)
         textColIndex    = nil,
         buttonColIndex  = nil,
         textColor       = not research.completed and Color["text_inactive"] or nil,
-        buttonTextColor = research.completed and Color["text_negative"] or Color["text_positive"],
+        buttonTextColor = research.completed and Color["text_enemy"] or Color["text_positive"],
         fixed           = nil,
         isHeader        = nil,
       }) or numDisplayed

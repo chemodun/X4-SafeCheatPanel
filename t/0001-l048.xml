@@ -151,6 +151,9 @@
             <t id="7220">Gdy włączone, utworzone statki stają się statkami wybranego zadania gry: zadanie je liczy i wydaje im swoje rozkazy, a statki zachowują konfigurację, załogę i ładunek wybrane tutaj. Pozycja pod linią daje im tylko ten domyślny rozkaz. Dostępne tylko dla statków nienależących do gracza.</t>
             <t id="7221">Tylko zadania poniżej limitu</t>
             <t id="7222">Pokazuje tylko zadania, które mają w galaktyce mniej statków, niż gra ich utrzymuje. Zadania, o które prosi stacja lub sektor, nie mają limitu i pozostają na liście.</t>
+            <t id="7223">Obecne zadanie</t>
+            <t id="7224">Gdy włączone, Zastosuj czyni statek statkiem wybranego zadania gry: zadanie go liczy i wydaje mu swoje rozkazy, a statek zachowuje swoją konfigurację, załogę i ładunek.</t>
+            <t id="7225">Statek pracuje dla tej stacji jako jej handlarz lub górnik.</t>
             <!-- Object Spawner Mode -->
             <t id="7300">Wybierz obiekt</t>
             <t id="7301">Liczba w rzędzie</t>

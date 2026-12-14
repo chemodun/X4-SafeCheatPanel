@@ -139,7 +139,7 @@ function scpDestroy.createSection(frameTable, numDisplayed, scp)
   local row = frameTable:addRow("destroy_buttons", { fixed = true, bgColor = Color["row_background_unselectable"] })
   row[1]:setColSpan(6):createButton({ active = true }):setText(ReadText(1001, 64), { halign = "center" })
   row[1].handlers.onClick = scpDestroy.cancel
-  row[7]:setColSpan(6):createButton({ active = scpDestroy.state.confirmed }):setText(ReadText(PAGE_ID, 9030), { halign = "center", color = Color["text_negative"] })
+  row[7]:setColSpan(6):createButton({ active = scpDestroy.state.confirmed }):setText(ReadText(PAGE_ID, 9030), { halign = "center", color = Color["text_enemy"] })
   row[7].handlers.onClick = scpDestroy.executeDestroy
   numDisplayed = numDisplayed + 1
 

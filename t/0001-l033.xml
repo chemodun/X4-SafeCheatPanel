@@ -151,6 +151,9 @@
             <t id="7220">Si activé, les vaisseaux créés deviennent des vaisseaux de la tâche choisie : la tâche les compte et leur donne ses ordres, et ils gardent le chargement, l'équipage et la cargaison choisis ici. Une entrée sous la ligne leur donne seulement cet ordre par défaut. Uniquement disponible pour les vaisseaux n'appartenant pas au joueur.</t>
             <t id="7221">Seulement les tâches sous leur quota</t>
             <t id="7222">N'affiche que les tâches qui ont moins de vaisseaux dans la galaxie que le jeu n'en maintient. Les tâches demandées par une station ou un secteur n'ont pas de quota et restent affichées.</t>
+            <t id="7223">Tâche actuelle</t>
+            <t id="7224">Si activé, Appliquer fait du vaisseau un vaisseau de la tâche choisie : la tâche le compte et lui donne ses ordres, et le vaisseau garde son chargement, son équipage et sa cargaison.</t>
+            <t id="7225">Le vaisseau travaille pour cette station, comme son commerçant ou son mineur.</t>
             <!-- Object Spawner Mode -->
             <t id="7300">Choisissez un objet</t>
             <t id="7301">Nombre par rangée</t>
