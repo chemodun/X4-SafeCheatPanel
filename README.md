@@ -322,6 +322,11 @@ Debug logging can be enabled to write detailed information about the mod's opera
 
 ## Changelog
 
+### [8.00.49] - 2026-12-??
+
+- **Fixed**
+  - **Research** tab: a research no longer looks like it depends on an unrelated one listed above it.
+
 ### [8.00.48] - 2026-12-14
 
 - **Added**

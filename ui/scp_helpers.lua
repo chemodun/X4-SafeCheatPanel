@@ -152,9 +152,7 @@ function scp.getAllResearch()
     end
     researchItems[#researchItems + 1] = { id = ware, name = name, description = description, sortOrder = sortOrder, precursors = precursors, completed = completed }
   end
-  scp.topologicalSortResearch(researchItems)
-  table.sort(researchItems, scp.sortResearch)
-  return researchItems, isAllUnlocked
+  return scp.orderResearchTree(researchItems), isAllUnlocked
 end
 
 function scp.isAllResearchUnlocked(researchWares)
@@ -199,60 +197,97 @@ function scp.sortText(a, b)
   return a.text < b.text
 end
 
-function scp.topologicalSortResearch(items)
-  local itemById = {}
-  for i = 1, #items do
-    itemById[items[i].id] = items[i]
-  end
-
-  -- Depth = deepest precursor + 1, so the tree indents by prerequisite chain.
-  local function getDepth(item, visited)
-    if item.depth then
-      return item.depth
-    end
-
-    visited = visited or {}
-    if visited[item.id] then
-      return 0  -- Circular dependency, break the cycle
-    end
-    visited[item.id] = true
-
-    local maxDepth = 0
-    if item.precursors and #item.precursors > 0 then
-      for i = 1, #item.precursors do
-        local precursorId = item.precursors[i]
-        local precursor = itemById[precursorId]
-        if precursor then
-          local precursorDepth = getDepth(precursor, visited)
-          if precursorDepth > maxDepth then
-            maxDepth = precursorDepth
-          end
-        end
-      end
-      item.depth = maxDepth + 1
-    else
-      item.depth = 0
-    end
-
-    return item.depth
-  end
-
-  for i = 1, #items do
-    getDepth(items[i])
-  end
-end
-
--- sortOrder keeps a category together, depth orders it by prerequisite, name settles ties.
 function scp.sortResearch(a, b)
   if a.sortOrder ~= b.sortOrder then
     return a.sortOrder < b.sortOrder
   end
+  return a.name < b.name
+end
 
-  if a.depth ~= b.depth then
-    return a.depth < b.depth
+-- Each item is listed under one precursor (its deepest listed one) with its whole subtree; sets depth and precursorNames.
+function scp.orderResearchTree(items)
+  local itemById = {}
+  for i = 1, #items do
+    local item = items[i]
+    itemById[item.id] = item
+    item.children = {}
+    item.precursorNames = {}
+    for j = 1, #item.precursors do
+      item.precursorNames[j] = GetWareData(item.precursors[j], "name") or item.precursors[j]
+    end
   end
 
-  return a.name < b.name
+  local chainDepth = {}
+  local function getChainDepth(item, visiting)
+    if chainDepth[item.id] then
+      return chainDepth[item.id]
+    end
+    visiting = visiting or {}
+    if visiting[item.id] then
+      return 0
+    end
+    visiting[item.id] = true
+    local depth = 0
+    for j = 1, #item.precursors do
+      local precursor = itemById[item.precursors[j]]
+      if precursor then
+        depth = math.max(depth, getChainDepth(precursor, visiting) + 1)
+      end
+    end
+    chainDepth[item.id] = depth
+    return depth
+  end
+
+  local roots = {}
+  for i = 1, #items do
+    local item = items[i]
+    local parent = nil
+    for j = 1, #item.precursors do
+      local precursor = itemById[item.precursors[j]]
+      if precursor and precursor ~= item then
+        local depth, parentDepth = getChainDepth(precursor), parent and getChainDepth(parent)
+        if parent == nil or depth > parentDepth or (depth == parentDepth and scp.sortResearch(parent, precursor)) then
+          parent = precursor
+        end
+      end
+    end
+    if parent then
+      parent.children[#parent.children + 1] = item
+    else
+      roots[#roots + 1] = item
+    end
+  end
+
+  local ordered, placed = {}, {}
+  local function place(item, depth)
+    if placed[item] then
+      return
+    end
+    placed[item] = true
+    item.depth = depth
+    ordered[#ordered + 1] = item
+    table.sort(item.children, scp.sortResearch)
+    for j = 1, #item.children do
+      place(item.children[j], depth + 1)
+    end
+  end
+
+  table.sort(roots, scp.sortResearch)
+  for i = 1, #roots do
+    place(roots[i], 0)
+  end
+  -- Items caught in a precursor cycle have no root above them.
+  local leftovers = {}
+  for i = 1, #items do
+    if not placed[items[i]] then
+      leftovers[#leftovers + 1] = items[i]
+    end
+  end
+  table.sort(leftovers, scp.sortResearch)
+  for i = 1, #leftovers do
+    place(leftovers[i], 0)
+  end
+  return ordered
 end
 
 -- Closes the interact menu, or tears its frame down by hand when it is already gone; closeMap closes the map too.

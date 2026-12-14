@@ -75,6 +75,17 @@ function scpResearch.processResearch(researchItems, researchIndex)
   mapMenu.refreshInfoFrame()
 end
 
+local function researchMouseOverText(research)
+  if #research.precursorNames == 0 then
+    return research.description
+  end
+  local requires = ReadText(1001, 2493) .. ReadText(1001, 120) .. " " .. table.concat(research.precursorNames, ", ")
+  if research.description == nil or research.description == "" then
+    return requires
+  end
+  return research.description .. "\n\n" .. requires
+end
+
 function scpResearch.createSection(frameTable, numDisplayed, scp)
   local researchItems, isAllUnlocked = scp.helpers.getAllResearch()
   numDisplayed = scp.menuHelper.createTitle(frameTable, numDisplayed, {
@@ -101,9 +112,10 @@ function scpResearch.createSection(frameTable, numDisplayed, scp)
     local research = researchItems[i]
     if research ~= nil then
       numDisplayed = scp.menuHelper.createButton(rowGroup, "player_add_research", numDisplayed, {
-        text            = string.rep(" ", research.depth) .. research.name,
+        text            = string.rep("  ", research.depth) .. research.name,
+        textMouseOverText = research.name,
         active          = true,
-        mouseOverText   = research.description,
+        mouseOverText   = researchMouseOverText(research),
         buttonText      = research.completed and ReadText(PAGE_ID, 3022) or ReadText(PAGE_ID, 3021),
         onClick         = function() scpResearch.processResearch(researchItems, i) end,
         textColIndex    = nil,

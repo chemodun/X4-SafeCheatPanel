@@ -45,7 +45,7 @@ end
 ---@param frameTable table
 ---@param id any
 ---@param numDisplayed integer
----@param options table { text, active, mouseOverText, buttonText, onClick, textColIndex, buttonColIndex, textColor, buttonTextColor, fixed, isHeader }
+---@param options table { text, active, mouseOverText, buttonText, onClick, textColIndex, buttonColIndex, textColor, textMouseOverText, buttonTextColor, fixed, isHeader }
 ---@return integer
 function scp.createButton(frameTable, id, numDisplayed, options)
   local textColumnIndex = options.textColIndex or config.defaultFirstColumn
@@ -61,7 +61,7 @@ function scp.createButton(frameTable, id, numDisplayed, options)
   else
     row[textColumnIndex]:setColSpan(buttonColumnIndex - 1):createText(options.text, { color = options.textColor })
   end
-  row[textColumnIndex].properties.mouseOverText = options.text
+  row[textColumnIndex].properties.mouseOverText = options.textMouseOverText or options.text
   row[buttonColumnIndex]:setColSpan(buttonColumnSpan):createButton({ active = options.active, mouseOverText = options.mouseOverText }):setText(options.buttonText, { halign = "center", color = options.buttonTextColor })
   row[buttonColumnIndex].handlers.onClick = options.onClick
   return numDisplayed + 1
