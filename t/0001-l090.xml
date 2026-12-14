@@ -48,7 +48,7 @@
             <t id="1110">Girilen tutar 0 ile 10.000 arasına sınırlanır</t>
             <t id="1111">Zaten açık</t>
             <t id="1112">Yok edilemez gemi</t>
-            <t id="1113">Kullanılan gemi ve uzay giysisi gövde hasarı almaz. Bir gemi, artık kullanılmadığı anda korumasını kaybeder.</t>
+            <t id="1113">Kullandığın gemi ve uzay giysin gövde hasarı almaz. Koruma seni takip eder: bir gemi, pilot koltuğundan kalktığın anda korumayı kaybeder ve sonraki kullandığın gemi onu alır. Kullanmadığın bir gemiyi korumak için ona sağ tıkla ve {1972092427,122} seçeneğini seç.</t>
             <!-- Spacesuit Upgrades -->
             <t id="1200">Uzay giysisi yükseltmeleri</t>
             <t id="1201">Yükseltme ekle</t>

@@ -48,7 +48,7 @@
             <t id="1110">L'importo inserito sarà limitato tra 0 e 10.000</t>
             <t id="1111">Già sbloccato</t>
             <t id="1112">Nave invincibile</t>
-            <t id="1113">La nave pilotata e la tuta spaziale non subiscono danni allo scafo. Una nave perde la protezione appena si smette di pilotarla.</t>
+            <t id="1113">La nave che piloti e la tua tuta spaziale non subiscono danni allo scafo. La protezione ti segue: una nave la perde appena lasci il posto di pilotaggio, e la prossima nave che piloti la riceve. Per proteggere una nave che non piloti, clicca con il tasto destro su di essa e scegli {1972092427,122}.</t>
             <!-- Spacesuit Upgrades -->
             <t id="1200">Potenziamenti della tuta spaziale</t>
             <t id="1201">Aggiungi potenziamento</t>

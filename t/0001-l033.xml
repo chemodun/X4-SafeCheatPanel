@@ -48,7 +48,7 @@
             <t id="1110">Le montant saisi sera limité entre 0 et 10 000</t>
             <t id="1111">Déjà débloqué</t>
             <t id="1112">Vaisseau invincible</t>
-            <t id="1113">Le vaisseau piloté et la combinaison spatiale ne subissent aucun dégât de coque. Un vaisseau perd la protection dès qu'il n'est plus piloté.</t>
+            <t id="1113">Le vaisseau que vous pilotez et votre combinaison spatiale ne subissent aucun dégât de coque. La protection vous suit : un vaisseau la perd dès que vous quittez le siège du pilote, et le prochain vaisseau que vous pilotez la reçoit. Pour protéger un vaisseau que vous ne pilotez pas, cliquez dessus avec le bouton droit de la souris et choisissez {1972092427,122}.</t>
             <!-- Spacesuit Upgrades -->
             <t id="1200">Améliorations de la combinaison</t>
             <t id="1201">Ajouter une amélioration</t>

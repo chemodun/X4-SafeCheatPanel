@@ -24,7 +24,7 @@ Take in account: id of the mod and folder is changed to `safe_cheat_panel`.
 - **Spawner Tab**: Spawn stations - from a construction plan, armed at a loadout preset, or as a pre-built installation - plus ships (loadout, crew skills, job assignment, cargo) and deployable objects. Player stations can be given a manager, a ship trader and a starting workforce - none of which the game assigns itself.
 - **Editor**: The same tab edits existing objects. Right-click a player-owned ship or station to load it in, then set crew skills, re-equip it, change a ship's cargo, fill empty control posts or set its workforce. In extended mode any ship's cargo can be changed.
 - **Destroy Object Tab**: Destroy any destructible map object, selected via the right-click context menu, with a confirmation checkbox before the button arms.
-- **Invincibility Tab**: Make ships and stations invincible via the right-click context menu, see and release them in one list, and switch on invincibility for the ship the player pilots and the spacesuit.
+- **Invincibility Tab**: Make ships and stations invincible via the right-click context menu, see and release them in one list, and a switch that keeps invincible whichever ship the player is piloting at the moment, and the spacesuit.
 - **Right-click context menu**: Spawn station, fix station, spawn ships, spawn objects, edit ship, edit station, force station build completion (current and all faction stations), restock station and station build storage (current and all faction stations), fill station storage (current and all faction stations), teleport the piloted ship or the station the player stands on, teleport player, reveal all stations in sector, clear the fog of war in sector, destroy object, make invincible.
 - **Two modes**: **Normal** (player-owned spawns only) and **Extended** (NPC-faction-owned spawns, additional faction options) - switchable via Extension Options.
 - **Compatible with X4 8.00 and 9.00**.
@@ -43,7 +43,7 @@ Take in account: id of the mod and folder is changed to `safe_cheat_panel`.
   - Available on Nexus Mods: [Print Extension List](https://www.nexusmods.com/x4foundations/mods/2191)
 - **Lua Log API** by [Chem O`Dun](https://next.nexusmods.com/profile/ChemODun/mods?gameId=2659), version **1.01** or higher. Writes the panel's log messages:
   - Available on Nexus Mods: [Lua Log API](https://www.nexusmods.com/x4foundations/mods/2473)
-- **Extra UI API** (optional) by [Chem O`Dun](https://next.nexusmods.com/profile/ChemODun/mods?gameId=2659), version **1.01** or higher for the right-click **Teleport to Pilot Seat**, version **1.06** or higher for the game's own jobs in the **Ship Spawner**:
+- **Extra UI API** (optional) by [Chem O`Dun](https://next.nexusmods.com/profile/ChemODun/mods?gameId=2659), version **1.06** or higher, for the right-click **Teleport to Pilot Seat** and the game's own jobs in the **Ship Spawner**. An older version installed keeps the whole panel from loading:
   - Available on Nexus Mods: [Extra UI API](https://www.nexusmods.com/x4foundations/mods/2602)
 
 ## Installation
@@ -164,8 +164,12 @@ The right-click menu on the map does the same for a single sector (**Reveal Stat
   - With **Extra UI API** installed (optional), the list starts with the game's own jobs the ship fits for the chosen faction; jobs the game is not running at the moment are left out. A spawned ship becomes a ship of the picked job: the game counts it among the job's ships and gives it the job's orders, and it keeps the loadout, crew and cargo chosen here. A job's mouseover shows how many ships it has, its quota and maximum, and its wing.
   - **Only jobs below their quota** lists only the jobs with fewer ships than the game keeps of them.
   - A commander job can spawn its whole wing with each ship; a job with several basket wares can be limited to one ware; a station trader or miner works for a station of its owner picked below; a static defence ship is spawned in a sector of its owner picked below (at the spot you click when you click inside that sector).
-  - Below the line follow the basic jobs (Trade, Mine, Salvage, Build, or Fight), which only give the ship a default order; only those that fit the selected ship are offered, with the best match pre-selected.
+  - Below the line follow the basic jobs (Trade, Mine, Salvage, Build, or Fight), which only give the ship a default order; only those that fit the selected ship are offered, with the best match pre-selected. Without **Extra UI API** the list holds only these, and the quota switch is not shown.
   - ![Job Selection](docs/images/job_selection.png)
+  - ![Job With Its Wing](docs/images/job_wing.png)
+  - ![Station Trader Job](docs/images/job_station_trader.png)
+  - ![Static Defence Job](docs/images/job_sector.png)
+  - ![Job Selection Without Extra UI API](docs/images/job_selection_no_eua.png)
 - Set how big the crew is and how it is made up, with two sliders: the crew as a percentage of the ship's crew capacity (the pilot is not counted), and how much of that crew are marines rather than service crew. Both start at a full crew split down the middle, and they override whatever the loadout would have crewed.
   - ![Crew Size and Composition](docs/images/crew_size_and_composition.png)
 - Optionally set Pilot/Captain, Marines and Service Crew skill levels via 1-5 star sliders. Left off, the crew keeps the loadout preset's randomised range.
@@ -245,7 +249,11 @@ In both cases:
 
 ### Invincibility Tab
 
-- **Invincible Ship**: the ship the player pilots and the player's spacesuit take no hull damage. A ship loses the protection as soon as the player stops piloting it. Right-click **Remove Invincibility** on that ship turns the switch off.
+- **Invincible Ship**: a switch that follows the player, not a chosen ship. While it is on, whichever ship the player is piloting (seated at its helm) and the player's spacesuit take no hull damage.
+  - Switched on, it protects the ship whose pilot seat the player sits in at that moment. Switched on anywhere else (walking a station or a ship's bridge), it protects nothing until the player takes a pilot seat or flies out in the spacesuit.
+  - A ship loses the protection as soon as the player leaves its pilot seat, even to walk its own bridge, and gets it back when the player sits down again. The next ship the player pilots is protected instead.
+  - To keep a ship protected while an NPC pilot flies it, or nobody does, use the right-click **Make Invincible** instead.
+  - Right-click **Remove Invincibility** on the protected ship turns the switch off.
 - **Invincible Objects**: every ship and station made invincible via the right-click **Make Invincible** action, which is only offered while this tab is open. Shows the name, ID code and sector of each. **Remove** releases the object; a list of more than 180 objects shows no **Remove** buttons. Right-clicking a row opens the object's context menu, as in the map's object list, with **Remove Invincibility** among its actions. The ship protected only by **Invincible Ship** is not listed.
 
 ![Invincibility](docs/images/invincibility.png)
@@ -305,7 +313,7 @@ Debug logging can be enabled to write detailed information about the mod's opera
 
 ## Changelog
 
-### [8.00.48] - 2026-11-??
+### [8.00.48] - 2026-12-??
 
 - **Added**
   - Ship Spawner: the game's own **jobs** for ships of other factions, with wing, ware, station and sector picks (needs the optional Extra UI API).
@@ -314,6 +322,8 @@ Debug logging can be enabled to write detailed information about the mod's opera
   - Spawner tab: the title shows **(Extended)** while extended mode is in effect.
 - **Changed**
   - Pre-built installations are collected about five times faster.
+  - **Invincible Ship**: the tooltip explains that the protection follows the pilot seat.
+  - **Extra UI API** (optional) is required at version 1.06 or higher.
 - **Fixed**
   - After a load the game could run at a fraction of its frame rate until it was restarted: the pre-built installations were collected too early in the load.
   - A failed **Teleport to Pilot Seat** raised a script error.

@@ -48,7 +48,7 @@
             <t id="1110">La cantidad introducida se limitará entre 0 y 10.000</t>
             <t id="1111">Ya desbloqueado</t>
             <t id="1112">Nave invencible</t>
-            <t id="1113">La nave pilotada y el traje espacial no sufren daños en el casco. Una nave pierde la protección en cuanto deja de pilotarse.</t>
+            <t id="1113">La nave que pilotas y tu traje espacial no sufren daños en el casco. La protección te sigue: una nave la pierde en cuanto dejas el asiento del piloto, y la siguiente nave que pilotes la recibe. Para proteger una nave que no pilotas, haz clic derecho en ella y elige {1972092427,122}.</t>
             <!-- Spacesuit Upgrades -->
             <t id="1200">Mejoras del traje espacial</t>
             <t id="1201">Añadir mejora</t>

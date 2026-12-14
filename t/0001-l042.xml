@@ -48,7 +48,7 @@
             <t id="1110">Zadaná částka bude omezena na rozsah 0 až 10 000</t>
             <t id="1111">Již odemčeno</t>
             <t id="1112">Nezničitelná loď</t>
-            <t id="1113">Pilotovaná loď a skafandr neutrpí žádné poškození trupu. Loď ochranu ztratí, jakmile přestane být pilotována.</t>
+            <t id="1113">Loď, kterou pilotuješ, a tvůj skafandr neutrpí žádné poškození trupu. Ochrana tě následuje: loď ji ztratí, jakmile opustíš pilotní křeslo, a získá ji další loď, kterou budeš pilotovat. Chceš-li chránit loď, kterou nepilotuješ, klikni na ni pravým tlačítkem myši a zvol {1972092427,122}.</t>
             <!-- Spacesuit Upgrades -->
             <t id="1200">Vylepšení skafandru</t>
             <t id="1201">Přidat vylepšení</t>

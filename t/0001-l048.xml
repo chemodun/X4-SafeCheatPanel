@@ -48,7 +48,7 @@
             <t id="1110">Wprowadzona kwota zostanie ograniczona do przedziału od 0 do 10 000</t>
             <t id="1111">Już odblokowane</t>
             <t id="1112">Niezniszczalny statek</t>
-            <t id="1113">Pilotowany statek i skafander nie otrzymują obrażeń kadłuba. Statek traci ochronę, gdy tylko przestaje być pilotowany.</t>
+            <t id="1113">Statek, który pilotujesz, i twój skafander nie otrzymują obrażeń kadłuba. Ochrona podąża za tobą: statek traci ją, gdy tylko opuścisz fotel pilota, a otrzymuje ją następny statek, który będziesz pilotować. Aby chronić statek, którego nie pilotujesz, kliknij go prawym przyciskiem myszy i wybierz {1972092427,122}.</t>
             <!-- Spacesuit Upgrades -->
             <t id="1200">Ulepszenia skafandra</t>
             <t id="1201">Dodaj ulepszenie</t>

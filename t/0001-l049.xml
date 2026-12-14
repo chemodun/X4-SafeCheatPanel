@@ -48,7 +48,7 @@
             <t id="1110">Der eingegebene Betrag wird auf 0 bis 10.000 begrenzt</t>
             <t id="1111">Bereits freigeschaltet</t>
             <t id="1112">Unverwundbares Schiff</t>
-            <t id="1113">Das gesteuerte Schiff und der Raumanzug erleiden keinen Hüllenschaden. Ein Schiff verliert den Schutz, sobald es nicht mehr gesteuert wird.</t>
+            <t id="1113">Das Schiff, das du steuerst, und dein Raumanzug erleiden keinen Hüllenschaden. Der Schutz folgt dir: Ein Schiff verliert ihn, sobald du den Pilotensitz verlässt, und das nächste Schiff, das du steuerst, erhält ihn. Um ein Schiff zu schützen, das du nicht steuerst, mach einen Rechtsklick darauf und wähle {1972092427,122}.</t>
             <!-- Spacesuit Upgrades -->
             <t id="1200">Raumanzug-Verbesserungen</t>
             <t id="1201">Verbesserung hinzufügen</t>
