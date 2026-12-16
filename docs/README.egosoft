@@ -345,11 +345,15 @@ Debug logging can be enabled to write detailed information about the mod's opera
 [/list]
 [size=130][u]Changelog[/u][/size]
 
-[size=125][u][8.00.49] - 2026-12-??[/u][/size]
+[size=125][u][8.00.49] - 2026-12-16[/u][/size]
 [list]
 [*] [b]Fixed[/b]
 [list]
 [*] [b]Research[/b] tab: a research no longer looks like it depends on an unrelated one listed above it.
+[*] Objects Spawner: a spawned [b]Laser Tower[/b] has its pilot and its order again, so it fires at enemies.
+[*] Spawner: the faction and crew race lists follow a renamed player faction, a changed logo and newly known races at once.
+[*] Station Spawner: a player plan saved, changed or deleted during the session shows at once.
+[*] Ship Spawner: the station and sector picks of a job follow newly discovered ones at once.
 [/list]
 [/list]
 [size=125][u][8.00.48] - 2026-12-14[/u][/size]
