@@ -322,10 +322,14 @@ Debug logging can be enabled to write detailed information about the mod's opera
 
 ## Changelog
 
-### [8.00.49] - 2026-12-??
+### [8.00.49] - 2026-12-16
 
 - **Fixed**
   - **Research** tab: a research no longer looks like it depends on an unrelated one listed above it.
+  - Objects Spawner: a spawned **Laser Tower** has its pilot and its order again, so it fires at enemies.
+  - Spawner: the faction and crew race lists follow a renamed player faction, a changed logo and newly known races at once.
+  - Station Spawner: a player plan saved, changed or deleted during the session shows at once.
+  - Ship Spawner: the station and sector picks of a job follow newly discovered ones at once.
 
 ### [8.00.48] - 2026-12-14
 

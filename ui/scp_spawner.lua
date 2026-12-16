@@ -535,7 +535,8 @@ local function isLoadoutOffered(macro, loadoutId)
   return false
 end
 
-local function getAllConstructionPlans()
+---The game's own plans never change and cost a validity call each: listed only when asked for.
+local function getAllConstructionPlans(withInGame)
   local inGamePlans = {}
   local playerPlans = {}
   -- The id only disambiguates plans for someone editing them; Normal mode shows the name alone.
@@ -550,7 +551,7 @@ local function getAllConstructionPlans()
     local source = ffi.string(buf[i].source)
     if source == "local" then
       playerPlans[#playerPlans + 1] = { id = id, name = name, text = name, active = true, icon = "", displayremoveoption = false }
-    elseif C.IsConstructionPlanValid(id, numinvalidpatches) then
+    elseif withInGame and C.IsConstructionPlanValid(id, numinvalidpatches) then
       -- text is the label; name is what the spawned station is called, so the id never reaches it.
       local text = showPlanIds and (name .. " [" .. id .. "]") or name
       inGamePlans[#inGamePlans + 1] = { id = id, name = name, text = text, active = true, icon = "", displayremoveoption = false }
@@ -651,7 +652,10 @@ local function getSpawnerFactions(blacklisted)
   return { { id = "player", ownerrace = primaryrace, name = name, text = string.format("\027[%s] %s", icon, name), active = true, icon = "", displayremoveoption = false } }
 end
 
+local blacklistedFactions = nil
+
 function scpSpawner.reset(blacklisted)
+  blacklistedFactions = blacklisted
   state.factions = getSpawnerFactions(blacklisted)
   state.constructionPlans = {}
   state.playerPlans = {}
@@ -690,8 +694,22 @@ local function planListFor(planType)
 end
 
 function scpSpawner.initStations()
+  -- A player plan can be saved, changed or deleted at any time, so that list is read on every call.
   if #state.constructionPlans == 0 then
-    state.constructionPlans, state.playerPlans = getAllConstructionPlans()
+    state.constructionPlans, state.playerPlans = getAllConstructionPlans(true)
+  else
+    state.playerPlans = select(2, getAllConstructionPlans(false))
+  end
+  scpIdentify.forgetPlans(state.playerPlans)
+  if state.station.planType == "player" and state.station.plan ~= nil then
+    local listed = false
+    for _, plan in ipairs(state.playerPlans) do
+      if plan.id == state.station.plan then
+        listed = true
+        break
+      end
+    end
+    if not listed then state.station.plan = nil end
   end
   if state.station.plan == nil then
     local planList = planListFor(state.station.planType)
@@ -1165,10 +1183,10 @@ end
 
 function scpSpawner.createSection(frameTable, numDisplayed, consumableTypes, scp)
   local isV9 = scp.isV9
-  if #state.factions == 0 then
-    -- First open, before reset() has run.
-    state.factions = getSpawnerFactions({})
-  end
+  -- Rebuilt on every draw: factions and races become known, the player faction gets renamed.
+  state.factions = getSpawnerFactions(blacklistedFactions)
+  state.races = scpHelpers.getAllRaces()
+  scpJobs.refreshOwners()
 
   local editing = validateTarget() ~= nil
 
@@ -2355,6 +2373,9 @@ function scpSpawner.spawnObject(macro, rows, numPerRow, spacing, ownerId, layers
   local baseX = interactMenu.offset.x - (numPerRow - 1) * spacing / 2
   local baseY = interactMenu.offset.y + height - (layers - 1) * spacing / 2
   local baseZ = interactMenu.offset.z + (rows - 1) * spacing / 2
+  -- The engine call creates a laser tower with no pilot and no order; MD mans the ones listed here.
+  local isLaserTower = IsMacroClass(macro, "ship") and GetMacroData(macro, "shiptype") == "lasertower"
+  local towers = {}
   local spawned = 0
   for layer = 0, layers - 1 do
     for row = 0, rows - 1 do
@@ -2371,12 +2392,19 @@ function scpSpawner.spawnObject(macro, rows, numPerRow, spacing, ownerId, layers
         if object ~= 0 then
           C.SetObjectForcedRadarVisible(object, true)
           spawned = spawned + 1
+          if isLaserTower then
+            towers[#towers + 1] = ConvertStringToLuaID(tostring(object))
+          end
         end
       end
     end
   end
+  if #towers > 0 then
+    AddUITriggeredEvent("scp_main", "scp_man_laser_towers", { towers = towers })
+  end
   scpSpawner.scp.debug("Spawn object: " .. tostring(macro) .. " x" .. spawned .. " of " .. (rows * numPerRow * layers)
-    .. ", grid " .. numPerRow .. "x" .. rows .. "x" .. layers .. ", spacing " .. spacing .. ", height " .. height)
+    .. ", grid " .. numPerRow .. "x" .. rows .. "x" .. layers .. ", spacing " .. spacing .. ", height " .. height
+    .. ", laser towers sent to MD " .. #towers)
   scpHelpers.interactMenuFinishAction()
 end
 

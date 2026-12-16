@@ -101,30 +101,41 @@ function scpJobs.ownerSectors(owner)
   return data.sectors
 end
 
----The jobs the hull fits for the owner that the panel can fill: request-only jobs need a station or sector of the owner.
+---Known stations and sectors change at any time: the spawner calls this once per draw.
+function scpJobs.refreshOwners()
+  ownerCache = {}
+end
+
+---The jobs the hull fits for the owner that the panel can fill: request-only jobs need a known station or sector of the owner.
 local function jobsFor(macro, owner)
   if not scpJobs.available() then return {} end
   local key = tostring(macro) .. "|" .. tostring(owner)
-  if jobCache.key == key then return jobCache.jobs end
-  local list, reason = ExtraUI.GetShipJobs(macro, owner)
-  if list == nil then
-    scpJobs.scp.debug("Jobs: none listed for " .. tostring(macro) .. " owned by " .. tostring(owner) .. ": " .. tostring(reason))
-    return {}
+  if jobCache.key ~= key then
+    local list, reason = ExtraUI.GetShipJobs(macro, owner)
+    if list == nil then
+      scpJobs.scp.debug("Jobs: none listed for " .. tostring(macro) .. " owned by " .. tostring(owner) .. ": " .. tostring(reason))
+      return {}
+    end
+    local running = {}
+    for _, job in ipairs(list) do
+      -- Not offered: a job without a text name (EUA then answers its id) or one the game is not running.
+      local named = job.name ~= nil and job.name ~= "" and job.name ~= job.id
+      if named and job.active ~= false then running[#running + 1] = job end
+    end
+    scpJobs.scp.trace(string.format("Jobs: %d of %d listed for %s owned by %s", #running, #list, tostring(macro), tostring(owner)))
+    jobCache = { key = key, jobs = running }
   end
+  -- The job list is kept; what the player knows is asked again on every call.
   local jobs = {}
-  for _, job in ipairs(list) do
-    -- Not offered: a job without a text name (EUA then answers its id) or one the game is not running.
-    local named = job.name ~= nil and job.name ~= "" and job.name ~= job.id
-    local offered = job.request == nil
+  for _, job in ipairs(jobCache.jobs) do
+    local offered = true
     if job.request == "station" then
       offered = #scpJobs.ownerStations(owner) > 0
     elseif job.request == "sector" then
       offered = #scpJobs.ownerSectors(owner) > 0
     end
-    if named and offered and job.active ~= false then jobs[#jobs + 1] = job end
+    if offered then jobs[#jobs + 1] = job end
   end
-  scpJobs.scp.trace(string.format("Jobs: %d of %d listed for %s owned by %s", #jobs, #list, tostring(macro), tostring(owner)))
-  jobCache = { key = key, jobs = jobs }
   return jobs
 end
 

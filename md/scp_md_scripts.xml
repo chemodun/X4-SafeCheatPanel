@@ -1052,6 +1052,25 @@
           </actions>
         </cue>
 
+        <!-- The Lua object spawn leaves a laser tower with no pilot and no order; both as vanilla's own. -->
+        <cue name="Scp_Man_Laser_Towers" instantiate="true">
+          <conditions>
+            <event_ui_triggered screen="'scp_main'" control="'scp_man_laser_towers'" />
+          </conditions>
+          <actions>
+            <do_for_each name="$scpTower" in="event.param3.$towers">
+              <do_if value="@$scpTower.isoperational and not @$scpTower.pilot.exists">
+                <create_control_entity object="$scpTower" post="controlpost.aipilot">
+                  <select race="race.drone" tags="tag.aipilot" />
+                  <owner exact="$scpTower.owner" />
+                </create_control_entity>
+                <create_order object="$scpTower" id="'Lasertower'" default="true" />
+                <debug_text text="'SafeCheatPanel: Laser tower %s owned by %s got pilot %s and default order Lasertower'. [$scpTower.debugname, $scpTower.owner.id, @$scpTower.pilot.debugname]" chance="$debugChance" />
+              </do_if>
+            </do_for_each>
+          </actions>
+        </cue>
+
         <cue name="Scp_Add_Wares" instantiate="true">
           <conditions>
             <event_ui_triggered screen="'scp_main'" control="'scp_add_wares'" />

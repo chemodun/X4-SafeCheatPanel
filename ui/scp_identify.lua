@@ -139,10 +139,19 @@ local groupCategories = {
   { category = "shieldgroups", type = "shield" },
 }
 
--- Plan module lists never change for a given id; cleared with the rest of the spawner state.
+-- Module lists of the game's own plans never change for a given id; cleared with the rest of the spawner state.
 local planSignatures = {}
 local planEquips = {}
 local planHabitats = {}
+
+---A player plan can be saved over under the same id.
+function scpIdentify.forgetPlans(plans)
+  for _, plan in ipairs(plans) do
+    planSignatures[plan.id] = nil
+    planEquips[plan.id] = nil
+    planHabitats[plan.id] = nil
+  end
+end
 
 function scpIdentify.join(scp)
   scpIdentify.scp = scp
