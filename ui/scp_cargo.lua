@@ -60,12 +60,12 @@ function scpCargo.macroGroups(macro)
   return { { name = nil, tags = tags, capacity = capacity } }
 end
 
-function scpCargo.shipGroups(ship)
+function scpCargo.containerGroups(container)
   local groups = {}
-  local n = C.GetNumCargoTransportTypes(ship, true)
+  local n = C.GetNumCargoTransportTypes(container, true)
   if n == 0 then return groups end
   local buf = ffi.new("StorageInfo[?]", n)
-  n = C.GetCargoTransportTypes(buf, n, ship, true, false)
+  n = C.GetCargoTransportTypes(buf, n, container, true, false)
   for i = 0, n - 1 do
     if buf[i].capacity > 0 then
       local tags = {}
@@ -78,6 +78,18 @@ function scpCargo.shipGroups(ship)
   return groups
 end
 
+---Vanilla's station ware basket: resources, products and trade wares, as a set.
+function scpCargo.stationWares(station)
+  local wares = {}
+  local allresources, products, tradewares = GetComponentData(station, "allresources", "products", "tradewares")
+  for _, list in ipairs({ allresources or {}, products or {}, tradewares or {} }) do
+    for _, ware in ipairs(list) do
+      wares[ware] = true
+    end
+  end
+  return wares
+end
+
 local function groupOf(groups, ware)
   local transport = getWareInfo(ware).transport
   for _, group in ipairs(groups) do
@@ -86,7 +98,7 @@ local function groupOf(groups, ware)
   return nil
 end
 
--- *** State: rows = { { ware, amount } }, initial = ware -> amount on the edited ship, nil for a spawn ***
+-- *** State: rows = { { ware, amount } }, initial = ware -> amount on the edited object, nil for a spawn ***
 
 function scpCargo.newState()
   return { rows = {}, initial = nil }
@@ -101,10 +113,10 @@ local function sortRows(rows)
   table.sort(rows, function(a, b) return getWareInfo(a.ware).name < getWareInfo(b.ware).name end)
 end
 
-function scpCargo.seed(state, ship)
+function scpCargo.seed(state, object)
   state.rows = {}
   state.initial = {}
-  local cargo = GetComponentData(ship, "cargo") or {}
+  local cargo = GetComponentData(object, "cargo") or {}
   for ware, rawAmount in pairs(cargo) do
     local amount = tonumber(rawAmount) or 0
     if amount > 0 then
@@ -128,7 +140,7 @@ function scpCargo.revert(state)
   sortRows(state.rows)
 end
 
----The rows whose amount differs from the ship's: { wares, amounts } with absolute targets, or nil.
+---The rows whose amount differs from the object's: { wares, amounts } with absolute targets, or nil.
 function scpCargo.getChange(state)
   local wares, amounts = {}, {}
   for _, row in ipairs(state.rows) do
@@ -168,7 +180,7 @@ local function fitRows(state, groups)
       used[group] = (used[group] or 0) + row.amount * volume
       kept[#kept + 1] = row
     elseif state.initial ~= nil and state.initial[row.ware] ~= nil then
-      -- Edited ship's cargo that no hold claims: keep it visible so it can still be set to 0.
+      -- Edited object's cargo that no hold claims: keep it visible so it can still be set to 0.
       kept[#kept + 1] = row
     end
   end
@@ -196,7 +208,7 @@ local function addWare(state, ware, groups)
   menu.refreshInfoFrame()
 end
 
-local function addWareOptions(state, groups)
+local function addWareOptions(state, groups, wares)
   local listed = {}
   for _, row in ipairs(state.rows) do listed[row.ware] = true end
   local seenTag, options = {}, {}
@@ -205,7 +217,7 @@ local function addWareOptions(state, groups)
       if not seenTag[tag] then
         seenTag[tag] = true
         for _, ware in ipairs(getWaresForTag(tag)) do
-          if not listed[ware] then
+          if not listed[ware] and (wares == nil or wares[ware]) then
             options[#options + 1] = { id = ware, text = getWareInfo(ware).name, icon = "", displayremoveoption = false }
           end
         end
@@ -221,7 +233,9 @@ local function formatVolume(value)
 end
 
 ---Cargo section: title, one slider per ware, the add dropdown and the free space per hold.
-function scpCargo.addRows(frameTable, numDisplayed, scp, state, groups)
+---`options.wares` limits the add dropdown to a ware set; `options.emptyText` replaces the ship's no-cargo line.
+function scpCargo.addRows(frameTable, numDisplayed, scp, state, groups, options)
+  options = options or {}
   local isV9 = scp.isV9
   numDisplayed = scp.menuHelper.createTitle(frameTable, numDisplayed, {
     text  = ReadText(1001, 63), -- Cargo
@@ -231,7 +245,7 @@ function scpCargo.addRows(frameTable, numDisplayed, scp, state, groups)
 
   if #groups == 0 then
     return scp.menuHelper.createDoubleText(rowGroup, nil, numDisplayed, {
-      text               = ReadText(1026, 20020), -- This ship does not have any cargo capacity.
+      text               = options.emptyText or ReadText(1026, 20020), -- This ship does not have any cargo capacity.
       secondText         = "",
       secondTextColIndex = 7,
       textColor          = Color["text_inactive"],
@@ -270,10 +284,10 @@ function scpCargo.addRows(frameTable, numDisplayed, scp, state, groups)
     })
   end
 
-  local options = addWareOptions(state, groups)
+  local wareOptions = addWareOptions(state, groups, options.wares)
   numDisplayed = scp.menuHelper.createDropDown(rowGroup, true, numDisplayed, {
-    active           = #options > 0,
-    dropDownData     = options,
+    active           = #wareOptions > 0,
+    dropDownData     = wareOptions,
     startOption      = "",
     text             = nil,
     textOverride     = ReadText(1001, 3278), -- Add new ware

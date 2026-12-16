@@ -816,7 +816,7 @@ function scpSpawner.isValidEditShip()
 end
 
 function scpSpawner.isValidEditStation()
-  return isValidEditTarget("station")
+  return isValidEditTarget("station", true)
 end
 
 ---Pulls the right-clicked object's configuration into the tab. Everything Lua can read is
@@ -836,17 +836,19 @@ function scpSpawner.startEdit(isStation)
     addTrader     = false,
     jobAssign     = false,
   }
-  if not isStation then
-    state.target.cargo = scpCargo.newState()
-    scpCargo.seed(state.target.cargo, object)
-  end
+  state.target.cargo = scpCargo.newState()
+  scpCargo.seed(state.target.cargo, object)
   -- Crew baselines are seeded on every render, not here, so they stay right after an apply.
   if not state.target.isPlayerOwned then
-    -- Another faction's ship: cargo and game job only, so neither the loadout nor the crew race is needed.
+    -- Another faction's object: cargo, and a ship's game job; no plan, loadout or crew race needed.
     state.target.owner = GetComponentData(object, "owner")
-    state.target.job = scpJobs.currentJob(object)
-    scpSpawner.scp.debug("Edit: target set to " .. tostring(object) .. " (foreign ship, cargo and job), job "
-      .. tostring(state.target.job and state.target.job.id))
+    if isStation then
+      scpSpawner.scp.debug("Edit: target set to " .. tostring(object) .. " (foreign station, cargo)")
+    else
+      state.target.job = scpJobs.currentJob(object)
+      scpSpawner.scp.debug("Edit: target set to " .. tostring(object) .. " (foreign ship, cargo and job), job "
+        .. tostring(state.target.job and state.target.job.id))
+    end
     scpHelpers.interactMenuFinishAction()
     menu.refreshInfoFrame()
     return
@@ -901,6 +903,7 @@ function scpSpawner.hasEditChanges()
   if scpCrew.hasChanges(state.crew) then return true end
   if state.target.isStation then
     return state.target.addManager or state.target.addTrader or scpWorkforce.hasChanges(state.workforce)
+        or scpCargo.hasChanges(state.target.cargo)
   end
   return state.target.newLoadout ~= state.target.loadout or scpCrewSize.hasChanges(state.crewSize)
       or scpCargo.hasChanges(state.target.cargo) or (state.target.jobAssign and state.target.jobPick ~= nil)
@@ -921,11 +924,13 @@ function scpSpawner.onObjectEdited()
   scpWorkforce.resetState(state.workforce)
   state.target.addManager = false
   state.target.addTrader = false
-  if state.target.object ~= nil and not state.target.isStation then
-    state.target.loadout = state.target.newLoadout
+  if state.target.object ~= nil then
+    if not state.target.isStation then
+      state.target.loadout = state.target.newLoadout
+    end
     if IsValidComponent(state.target.object) then
       scpCargo.seed(state.target.cargo, state.target.object)
-      if not state.target.isPlayerOwned then
+      if not state.target.isStation and not state.target.isPlayerOwned then
         state.target.job = scpJobs.currentJob(state.target.object)
         state.target.jobAssign = false
       end
@@ -991,9 +996,7 @@ function scpSpawner.applyEdit()
     data.equipment      = equipment
     data.fillFlags      = fillFlags
   end
-  if not state.target.isStation then
-    data.cargo = scpCargo.getChange(state.target.cargo)
-  end
+  data.cargo = scpCargo.getChange(state.target.cargo)
   scpSpawner.scp.debug("Edit: apply pressed, allSkills=" .. tostring(data.allSkills) .. ", loadout=" .. tostring(data.loadout)
     .. ", workforce=" .. tostring(data.workforce)
     .. ", cargo=" .. scpCargo.describe(data.cargo)
@@ -1836,7 +1839,7 @@ function scpSpawner.createShipEditMenu(frameTable, numDisplayed, scp)
 
   if not state.target.isPlayerOwned then
     numDisplayed = addEditJobRows(frameTable, numDisplayed, scp)
-    numDisplayed = scpCargo.addRows(frameTable, numDisplayed, scp, state.target.cargo, scpCargo.shipGroups(object))
+    numDisplayed = scpCargo.addRows(frameTable, numDisplayed, scp, state.target.cargo, scpCargo.containerGroups(object))
     if not isV9 then
       frameTable:addEmptyRow(Helper.standardTextHeight / 2, { fixed = true })
     end
@@ -1919,7 +1922,7 @@ function scpSpawner.createShipEditMenu(frameTable, numDisplayed, scp)
   numDisplayed = scpCrew.addShipRows(rowGroup, numDisplayed, scp, state.crew, crewData, true)
   numDisplayed = scpCrew.addAllSkillsRow(rowGroup, numDisplayed, scp, state.crew, true)
 
-  numDisplayed = scpCargo.addRows(frameTable, numDisplayed, scp, state.target.cargo, scpCargo.shipGroups(object))
+  numDisplayed = scpCargo.addRows(frameTable, numDisplayed, scp, state.target.cargo, scpCargo.containerGroups(object))
 
   if not isV9 then
     frameTable:addEmptyRow(Helper.standardTextHeight / 2, { fixed = true })
@@ -1927,13 +1930,29 @@ function scpSpawner.createShipEditMenu(frameTable, numDisplayed, scp)
   return addEditButtons(frameTable, numDisplayed)
 end
 
+---Read per draw: trade wares and storage modules can change while the station is loaded.
+local function addStationCargoRows(frameTable, numDisplayed, scp, object)
+  return scpCargo.addRows(frameTable, numDisplayed, scp, state.target.cargo, scpCargo.containerGroups(object), {
+    wares     = scpCargo.stationWares(object),
+    emptyText = ReadText(1001, 8315), -- No station storage
+  })
+end
+
 function scpSpawner.createStationEditMenu(frameTable, numDisplayed, scp)
   local isV9 = scp.isV9
   local object = state.target.object
-  scpSpawner.initStations()
 
   local rowGroup = isV9 and frameTable:addRowGroup({}) or frameTable
   numDisplayed = addTargetInfoRow(rowGroup, numDisplayed, scp, object)
+
+  if not state.target.isPlayerOwned then
+    numDisplayed = addStationCargoRows(frameTable, numDisplayed, scp, object)
+    if not isV9 then
+      frameTable:addEmptyRow(Helper.standardTextHeight / 2, { fixed = true })
+    end
+    return addEditButtons(frameTable, numDisplayed)
+  end
+  scpSpawner.initStations()
 
   -- Modules cannot be rearranged from here, so both plan controls are display-only.
   local planText, planId = ReadText(1972092427, 7405), "scpUnknown"
@@ -2005,6 +2024,8 @@ function scpSpawner.createStationEditMenu(frameTable, numDisplayed, scp)
 
   rowGroup = isV9 and frameTable:addRowGroup({}) or frameTable
   numDisplayed = scpWorkforce.addRows(rowGroup, numDisplayed, scp, state.workforce, object)
+
+  numDisplayed = addStationCargoRows(frameTable, numDisplayed, scp, object)
 
   if not isV9 then
     frameTable:addEmptyRow(Helper.standardTextHeight / 2, { fixed = true })

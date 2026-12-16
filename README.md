@@ -22,7 +22,7 @@ Take in account: id of the mod and folder is changed to `safe_cheat_panel`.
 - **Factions Tab**: Edit faction relations with the player and between non-player factions.
 - **Galaxy/Sectors Tab**: Reveal sectors on the map at three levels of detail, or reveal all at once. Reveal every station, or clear the fog of war, in all known sectors.
 - **Spawner Tab**: Spawn stations - from a construction plan, armed at a loadout preset, or as a pre-built installation - plus ships (loadout, crew skills, job assignment, cargo) and deployable objects. Player stations can be given a manager, a ship trader and a starting workforce - none of which the game assigns itself.
-- **Editor**: The same tab edits existing objects. Right-click a player-owned ship or station to load it in, then set crew skills, re-equip it, change a ship's cargo, fill empty control posts or set its workforce. In extended mode any ship's cargo can be changed, and its game job too.
+- **Editor**: The same tab edits existing objects. Right-click a player-owned ship or station to load it in, then set crew skills, re-equip it, change its cargo, fill empty control posts or set its workforce. In extended mode any ship's or station's cargo can be changed, and a ship's game job too.
 - **Destroy Object Tab**: Destroy any destructible map object, selected via the right-click context menu, with a confirmation checkbox before the button arms.
 - **Invincibility Tab**: Make ships and stations invincible via the right-click context menu, see and release them in one list, and a switch that keeps invincible whichever ship the player is piloting at the moment, and the spacesuit.
 - **Right-click context menu**: Spawn station, fix station, spawn ships, spawn objects, edit ship, edit station, force station build completion (current and all faction stations), restock station and station build storage (current and all faction stations), fill station storage (current and all faction stations), teleport the piloted ship or the station the player stands on, teleport player, reveal all stations in sector, clear the fog of war in sector, destroy object, make invincible.
@@ -205,7 +205,7 @@ Ships spawned for any faction other than the player carry the game's own loot fo
 
 #### Editing an Existing Ship or Station
 
-Right-click a player-owned ship or station while the Spawner tab is open and choose **Edit Ship** or **Edit Station**. The tab switches to edit mode and loads its current configuration. Spawning is unavailable until it is released; right-clicking another object switches to it. In extended mode **Edit Ship** also takes another faction's ship, for its cargo and its game job.
+Right-click a player-owned ship or station while the Spawner tab is open and choose **Edit Ship** or **Edit Station**. The tab switches to edit mode and loads its current configuration. Spawning is unavailable until it is released; right-clicking another object switches to it. In extended mode **Edit Ship** also takes another faction's ship, for its cargo and its game job, and **Edit Station** another faction's station, for its cargo.
 
 For a ship:
 
@@ -239,6 +239,11 @@ For a station:
 - Set Manager, Ship Trader, Defence Officer and Engineer skill levels via 1-5 star sliders. A post that is neither filled nor being added gets no slider.
 - The Ship Trader has no skill relevance of its own, so its rating is the plain average of its five skills, and setting it writes all five.
 - The workforce can be set as on a spawn. The slider starts on the station's current fill, so an untouched slider changes nothing; a lower value sends workers away.
+- The cargo: a slider for each ware in storage, and **Add new ware** for the station's own resources, products and trade wares its storage can hold. On apply every ware is set to exactly its amount; 0 removes it.
+
+For another faction's station (extended mode):
+
+- The cargo, as for a player-owned station.
 
 In both cases:
 
@@ -291,7 +296,7 @@ Right-clicking on the map gives access to the following actions, depending on th
 - **Teleport to Pilot Seat**: Puts the player at the helm of the clicked player-owned ship, from anywhere; a pilot on the post leaves it and returns once the player gets up. Only with **Extra UI API** installed.
 - **Destroy Object**: Sets the clicked object as the target on the Destroy Object tab. Only offered while that tab is open. The player's own currently-piloted ship, gates, highway entry/exit gates, and super highways cannot be targeted.
 - **Edit Ship**: Loads the clicked ship into the Spawner tab for editing. Only offered while that tab is open, and only for player-owned ships; *in* **extended** *mode any ship, for its cargo and game job*. Stays available while another object is loaded, so you can switch targets directly.
-- **Edit Station**: Loads the clicked station into the Spawner tab for editing. Only offered while that tab is open, and only for player-owned stations. Stays available while another object is loaded.
+- **Edit Station**: Loads the clicked station into the Spawner tab for editing. Only offered while that tab is open, and only for player-owned stations; *in* **extended** *mode any station, for its cargo*. Stays available while another object is loaded.
 - **Make Invincible** / **Remove Invincibility**: Switches full invincibility on or off for the clicked ship or station: no hull damage to the object, a ship's engines, shields and turrets, or a station's modules, turrets and shields; shield strength still drops and recharges. Modules and equipment added later are covered too. Only offered while the Invincibility tab is open. Player-owned ships and stations; *in* **extended** *mode any ship or station*.
 
 ### Extension Options
@@ -321,6 +326,11 @@ Debug logging can be enabled to write detailed information about the mod's opera
 - [SirNukes](https://next.nexusmods.com/profile/sirnukes?gameId=2659) - for the `Mod Support APIs` that power the UI hooks and options menu.
 
 ## Changelog
+
+### [8.00.50] - 2026-12-??
+
+- **Added**
+  - Station editing: **Cargo**, set ware by ware for the station's own wares; in extended mode for any faction's station.
 
 ### [8.00.49] - 2026-12-16
 
