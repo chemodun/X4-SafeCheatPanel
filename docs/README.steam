@@ -266,6 +266,8 @@ For another faction's station (extended mode):
 [list]
 [*] The cargo, as for a player-owned station.
 [/list]
+[img]https://raw.githubusercontent.com/chemodun/X4-SafeCheatPanel/refs/heads/main/docs/images/editing_a_foreign_station.png[/img]
+
 In both cases:
 [list]
 [*] By default only the skills relevant to the role or post are set exactly; the rest are scaled proportionally to their current values.
@@ -352,7 +354,7 @@ Debug logging can be enabled to write detailed information about the mod's opera
 [/list]
 [h2][b]Changelog[/b][/h2]
 
-[h2][8.00.50] - 2026-12-??[/h2]
+[h2][8.00.50] - 2026-12-20[/h2]
 [list]
 [*] [b]Added[/b]
 [list]
