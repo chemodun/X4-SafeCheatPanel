@@ -993,14 +993,49 @@
         </library>
 
         <!-- Generated loadouts replace whatever the modules carry. Expects $station and $spawnData.$loadoutLevel. -->
-        <library name="Scp_Apply_Station_Loadout" purpose="include_actions" version="1">
+        <library name="Scp_Apply_Station_Loadout" purpose="include_actions" version="2">
           <actions>
             <set_value name="$scpLevel" exact="$spawnData.$loadoutLevel" />
             <set_value name="$scpSequence" exact="$station.constructionsequence" />
             <set_value name="$scpLoadouts" exact="[]" />
+            <set_value name="$scpLoadoutFaction" exact="$station.owner" />
+            <!-- The player's default pool is every race's equipment: arm with the plan's faction, the maker race of most entries. -->
+            <do_if value="$station.owner == faction.player and @$spawnData.$planMacros.count gt 0">
+              <set_value name="$scpVotes" exact="table[]" />
+              <do_for_each name="$scpMacroId" in="$spawnData.$planMacros">
+                <set_value name="$scpRaces" exact="@macro.{$scpMacroId}.makerraces" />
+                <do_if value="@$scpRaces.count gt 0">
+                  <do_for_each name="$scpRace" in="$scpRaces">
+                    <set_value name="$scpVotes.{$scpRace}" exact="@$scpVotes.{$scpRace} + 1" />
+                  </do_for_each>
+                </do_if>
+              </do_for_each>
+              <set_value name="$scpBestRace" exact="null" />
+              <do_for_each name="$scpRace" valuename="$scpCount" in="$scpVotes">
+                <do_if value="not $scpBestRace">
+                  <set_value name="$scpBestRace" exact="$scpRace" />
+                </do_if>
+                <do_elseif value="$scpCount gt $scpVotes.{$scpBestRace}">
+                  <set_value name="$scpBestRace" exact="$scpRace" />
+                </do_elseif>
+              </do_for_each>
+              <do_if value="$scpBestRace">
+                <set_value name="$scpPlanFaction" exact="@faction.{$scpBestRace.id}" />
+                <do_if value="$scpPlanFaction">
+                  <set_value name="$scpLoadoutFaction" exact="$scpPlanFaction" />
+                </do_if>
+                <remove_value name="$scpPlanFaction" />
+              </do_if>
+              <remove_value name="$scpVotes" />
+              <remove_value name="$scpMacroId" />
+              <remove_value name="$scpRaces" />
+              <remove_value name="$scpRace" />
+              <remove_value name="$scpCount" />
+              <remove_value name="$scpBestRace" />
+            </do_if>
             <set_module_loadout_level object="$station" exact="$scpLevel" />
             <do_if value="@$scpSequence.count gt 0">
-              <generate_loadout result="$scpLoadouts" sequence="$scpSequence" faction="$station.owner" level="$scpLevel" variation="0" />
+              <generate_loadout result="$scpLoadouts" sequence="$scpSequence" faction="$scpLoadoutFaction" level="$scpLevel" variation="0" />
               <do_all exact="$scpLoadouts.count" counter="$scpI">
                 <set_value name="$scpModule" exact="@$station.planmodule.{$scpSequence.{$scpI}.id}" />
                 <do_if value="$scpModule">
@@ -1008,7 +1043,8 @@
                 </do_if>
               </do_all>
             </do_if>
-            <debug_text text="'SafeCheatPanel: Loadout level %s on %s - %s entries, turrets %s/%s'. [$scpLevel, $station.debugname, $scpLoadouts.count, $station.turrets.all.count, $station.turrets.numslots]" chance="$debugChance" />
+            <debug_text text="'SafeCheatPanel: Loadout level %s, faction %s on %s - %s entries, turrets %s/%s'. [$scpLevel, $scpLoadoutFaction.id, $station.debugname, $scpLoadouts.count, $station.turrets.all.count, $station.turrets.numslots]" chance="$debugChance" />
+            <remove_value name="$scpLoadoutFaction" />
             <remove_value name="$scpLevel" />
             <remove_value name="$scpSequence" />
             <remove_value name="$scpLoadouts" />

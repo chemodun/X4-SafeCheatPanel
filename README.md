@@ -184,7 +184,7 @@ Ships spawned for any faction other than the player carry the game's own loot fo
 #### Station Spawner
 
 - Select a construction plan - your own, or one of the game's pre-defined plans. In extended mode, pre-defined plans and installations are also listed with their id, so entries sharing a name stay apart.
-- For a pre-defined plan, choose its loadout: **Empty**, **Low**, **Medium** or **High Preset**, as in the station editor. Your own plans keep the loadout saved with them.
+- For a pre-defined plan, choose its loadout: **Empty**, **Low**, **Medium** or **High Preset**, as in the station editor. A station of yours is armed with the equipment of the plan's faction, an Argon shipyard with Argon turrets and shields. Your own plans keep the loadout saved with them.
 - A pre-defined plan spawns as the station type the game gives it: a Xenon defence plan becomes a Xenon Defence Platform, a Xenon shipyard or wharf plan a Xenon shipyard, a trade station plan its race's trading station.
 - Or pick **Pre-built Installations** instead of a plan (available in extended mode) - Kha'ak installations, the fixed Xenon and pirate stations and the like, listed from the game itself.
 - An installation is real and armed, but does not join its owner's defence logic, so it will not breed fleets.
@@ -331,6 +331,8 @@ Debug logging can be enabled to write detailed information about the mod's opera
 
 - **Added**
   - Station editing: **Cargo**, set ware by ware for the station's own wares; in extended mode for any faction's station.
+- **Fixed**
+  - Station Spawner: a station of yours from a pre-defined plan gets the plan faction's turrets and shields, not a random mix of every race's.
 
 ### [8.00.49] - 2026-12-16
 
