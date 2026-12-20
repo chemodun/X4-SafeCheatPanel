@@ -245,6 +245,8 @@ For another faction's station (extended mode):
 
 - The cargo, as for a player-owned station.
 
+![Editing Another Faction's Station](docs/images/editing_a_foreign_station.png)
+
 In both cases:
 
 - By default only the skills relevant to the role or post are set exactly; the rest are scaled proportionally to their current values.
@@ -327,7 +329,7 @@ Debug logging can be enabled to write detailed information about the mod's opera
 
 ## Changelog
 
-### [8.00.50] - 2026-12-??
+### [8.00.50] - 2026-12-20
 
 - **Added**
   - Station editing: **Cargo**, set ware by ware for the station's own wares; in extended mode for any faction's station.

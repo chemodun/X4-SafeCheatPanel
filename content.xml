@@ -4,12 +4,12 @@
   name="Safe Cheat Panel"
   description="A UI-based cheat panel accessible from the left sidebar in the map menu. Provides tools to edit player stats, inventory, research, blueprints, encyclopedia entries, faction relations and galaxy exploration state, to spawn and edit ships and stations, and to spawn or destroy objects - all through a clean, tab-based interface."
   author="Chem O`Dun"
-  version="80049"
-  date="2026-12-16"
+  version="80050"
+  date="2026-12-20"
   save="false"
   enabled="true"
   sync="false"
-  lastupdate="1797434961">
+  lastupdate="1797783054">
   <text language="7"
     description="A UI-based cheat panel accessible from the left sidebar in the map menu. Provides tools to edit player stats, inventory, research, blueprints, encyclopedia entries, faction relations and galaxy exploration state, to spawn and edit ships and stations, and to spawn or destroy objects - all through a clean, tab-based interface."></text>
   <!-- French -->
